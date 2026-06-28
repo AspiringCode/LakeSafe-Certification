@@ -1,0 +1,228 @@
+import { eq, inArray } from "drizzle-orm";
+import { generatePublicId } from "@/cert/id";
+import type { Response } from "@/content/types";
+import { db } from "@/db/client";
+import {
+  attempts,
+  certificates,
+  examSessions,
+  levels,
+  questions as questionsTable,
+  rosterMembers,
+  sessionCodes,
+  topics,
+} from "@/db/schema";
+import { selectQuestions } from "@/engine/select";
+import { didPass, scoreAttempt, type ScorableQuestion } from "@/engine/score";
+import { computeExpiry, effectiveSubmitTime } from "@/engine/timer";
+
+export type ClientQuestion = {
+  id: string;
+  type: Response["type"];
+  prompt: string;
+  imagePath: string | null;
+  options: unknown;
+};
+
+export type AttemptResult = {
+  rawScore: number;
+  total: number;
+  topicBreakdown: Record<string, { correct: number; total: number }>;
+  passed: boolean;
+  autoSubmitted: boolean;
+  publicId: string | null;
+};
+
+export function finalizeScoring(
+  attempt: {
+    responses: Record<string, Response>;
+    expiresAt: Date;
+    submittedAt: Date | null;
+  },
+  qs: ScorableQuestion[],
+  level: { passPct: number; name: string; slug: string },
+  now: Date,
+) {
+  const { autoSubmitted } = effectiveSubmitTime(
+    attempt.expiresAt,
+    attempt.submittedAt,
+    now,
+  );
+  const { rawScore, topicBreakdown } = scoreAttempt(qs, attempt.responses);
+  const total = qs.length;
+  return {
+    rawScore,
+    total,
+    topicBreakdown,
+    passed: didPass(rawScore, total, level.passPct),
+    autoSubmitted,
+  };
+}
+
+export async function startAttempt(
+  code: string,
+): Promise<{ attemptId: string; questions: ClientQuestion[]; expiresAt: string }> {
+  const [codeRow] = await db
+    .select()
+    .from(sessionCodes)
+    .where(eq(sessionCodes.code, code));
+  if (!codeRow) throw new Error("Invalid access code");
+
+  const existing = await db
+    .select()
+    .from(attempts)
+    .where(eq(attempts.rosterMemberId, codeRow.rosterMemberId));
+  const live = existing.find(
+    (a) => a.sessionId === codeRow.sessionId && a.status === "in_progress",
+  );
+
+  const [session] = await db
+    .select()
+    .from(examSessions)
+    .where(eq(examSessions.id, codeRow.sessionId));
+  if (!session) throw new Error("Exam session not found");
+
+  const [level] = await db
+    .select()
+    .from(levels)
+    .where(eq(levels.id, session.levelId));
+  if (!level) throw new Error("Level not found");
+
+  const pool = await db
+    .select()
+    .from(questionsTable)
+    .where(eq(questionsTable.levelId, level.id));
+
+  let attempt = live;
+  if (!attempt) {
+    const order = selectQuestions(
+      pool.map((q) => ({ id: q.id, topicId: q.topicId })),
+      level.numQuestions,
+      Math.random,
+    );
+    const startedAt = new Date();
+    [attempt] = await db
+      .insert(attempts)
+      .values({
+        sessionId: codeRow.sessionId,
+        rosterMemberId: codeRow.rosterMemberId,
+        levelId: level.id,
+        startedAt,
+        expiresAt: computeExpiry(startedAt, level.timeLimitMinutes),
+        questionOrder: order,
+        responses: {},
+      })
+      .returning();
+    await db
+      .update(sessionCodes)
+      .set({ used: true })
+      .where(eq(sessionCodes.id, codeRow.id));
+  }
+
+  const order = attempt.questionOrder as string[];
+  const qById = new Map(pool.map((q) => [q.id, q]));
+  const clientQuestions: ClientQuestion[] = order.map((id) => {
+    const q = qById.get(id);
+    if (!q) throw new Error(`Question ${id} not found`);
+    return {
+      id: q.id,
+      type: q.type,
+      prompt: q.prompt,
+      imagePath: q.imagePath,
+      options: q.options,
+    };
+  });
+
+  return {
+    attemptId: attempt.id,
+    questions: clientQuestions,
+    expiresAt: attempt.expiresAt.toISOString(),
+  };
+}
+
+export async function saveResponses(
+  attemptId: string,
+  responses: Record<string, Response>,
+): Promise<void> {
+  await db.update(attempts).set({ responses }).where(eq(attempts.id, attemptId));
+}
+
+export async function submitAttempt(
+  attemptId: string,
+  now: Date = new Date(),
+): Promise<AttemptResult> {
+  const [attempt] = await db
+    .select()
+    .from(attempts)
+    .where(eq(attempts.id, attemptId));
+  if (!attempt) throw new Error("Attempt not found");
+
+  const [level] = await db
+    .select()
+    .from(levels)
+    .where(eq(levels.id, attempt.levelId));
+  if (!level) throw new Error("Level not found");
+
+  const order = attempt.questionOrder as string[];
+  const rows = await db
+    .select()
+    .from(questionsTable)
+    .where(inArray(questionsTable.id, order));
+  const topicRows = await db
+    .select()
+    .from(topics)
+    .where(eq(topics.levelId, level.id));
+  const topicName = new Map(topicRows.map((t) => [t.id, t.name]));
+
+  const qs: ScorableQuestion[] = order.map((id) => {
+    const q = rows.find((r) => r.id === id);
+    if (!q) throw new Error(`Question ${id} not found`);
+    return {
+      id: q.id,
+      type: q.type,
+      topicName: topicName.get(q.topicId)!,
+      correct: q.correct,
+    };
+  });
+
+  const result = finalizeScoring(
+    {
+      responses: attempt.responses as Record<string, Response>,
+      expiresAt: attempt.expiresAt,
+      submittedAt: attempt.submittedAt,
+    },
+    qs,
+    { passPct: level.passPct, name: level.name, slug: level.slug },
+    now,
+  );
+
+  await db
+    .update(attempts)
+    .set({
+      status: "submitted",
+      submittedAt: now,
+      rawScore: result.rawScore,
+      topicBreakdown: result.topicBreakdown,
+      passed: result.passed,
+    })
+    .where(eq(attempts.id, attemptId));
+
+  let publicId: string | null = null;
+  if (result.passed) {
+    const [member] = await db
+      .select()
+      .from(rosterMembers)
+      .where(eq(rosterMembers.id, attempt.rosterMemberId));
+    if (!member) throw new Error("Roster member not found");
+    publicId = generatePublicId();
+    await db.insert(certificates).values({
+      attemptId,
+      publicId,
+      nameOnCert: member.displayLabel,
+      levelSlug: level.slug,
+      levelName: level.name,
+    });
+  }
+
+  return { ...result, publicId };
+}
