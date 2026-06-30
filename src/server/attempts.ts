@@ -33,6 +33,12 @@ export type AttemptResult = {
   publicId: string | null;
 };
 
+export function assertSessionAcceptsStarts(session: { status: string }): void {
+  if (session.status !== "open") {
+    throw new Error("This exam session is closed. Ask your educator for a new code.");
+  }
+}
+
 export function finalizeScoring(
   attempt: {
     responses: Record<string, Response>;
@@ -81,6 +87,7 @@ export async function startAttempt(
     .from(examSessions)
     .where(eq(examSessions.id, codeRow.sessionId));
   if (!session) throw new Error("Exam session not found");
+  assertSessionAcceptsStarts(session);
 
   const [level] = await db
     .select()

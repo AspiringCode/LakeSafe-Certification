@@ -50,3 +50,25 @@ export async function startSession(
     })),
   };
 }
+
+export async function setSessionStatus(
+  teacherId: string,
+  sessionId: string,
+  status: "open" | "closed",
+): Promise<void> {
+  const [session] = await db
+    .select()
+    .from(examSessions)
+    .where(eq(examSessions.id, sessionId));
+  if (!session) throw new Error("Session not found");
+
+  const [roster] = await db
+    .select()
+    .from(rosters)
+    .where(eq(rosters.id, session.rosterId));
+  if (!roster || roster.teacherId !== teacherId) {
+    throw new Error("Session not found or not owned by teacher");
+  }
+
+  await db.update(examSessions).set({ status }).where(eq(examSessions.id, sessionId));
+}

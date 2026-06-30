@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getTeacherOverview, getSessionResults } from "@/server/dashboard";
-import { startSession } from "@/server/sessions";
+import { setSessionStatus, startSession } from "@/server/sessions";
 
 async function startAnotherSessionAction(formData: FormData) {
   "use server";
@@ -11,6 +11,19 @@ async function startAnotherSessionAction(formData: FormData) {
   const levelId = String(formData.get("levelId") ?? "");
   const result = await startSession(session.user.id, rosterId, levelId);
   redirect(`/dashboard/sessions/${result.sessionId}`);
+}
+
+async function setSessionStatusAction(formData: FormData) {
+  "use server";
+  const session = await auth();
+  if (!session) redirect("/login");
+  const sessionId = String(formData.get("sessionId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "open" && status !== "closed") {
+    throw new Error("Invalid session status");
+  }
+  await setSessionStatus(session.user.id, sessionId, status);
+  redirect(`/dashboard/sessions/${sessionId}`);
 }
 
 export default async function SessionPage({
@@ -27,16 +40,39 @@ export default async function SessionPage({
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-slate-950">
       <section className="mx-auto max-w-5xl space-y-6">
-        <header className="border border-slate-300 bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
-            Exam session
-          </p>
-          <h1 className="text-2xl font-bold">{data.session.levelName}</h1>
-          <p className="text-sm text-slate-700">{data.session.rosterName}</p>
+        <header className="flex flex-wrap items-start justify-between gap-4 border border-slate-300 bg-white p-5">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
+              Exam session
+            </p>
+            <h1 className="text-2xl font-bold">{data.session.levelName}</h1>
+            <p className="text-sm text-slate-700">{data.session.rosterName}</p>
+            <p className="text-sm text-slate-700">
+              Status: <span className="font-semibold capitalize">{data.session.status}</span>
+            </p>
+          </div>
+          <form action={setSessionStatusAction}>
+            <input type="hidden" name="sessionId" value={data.session.id} />
+            <input
+              type="hidden"
+              name="status"
+              value={data.session.status === "open" ? "closed" : "open"}
+            />
+            <button className="border border-slate-900 px-4 py-2 font-semibold">
+              {data.session.status === "open" ? "Close session" : "Reopen session"}
+            </button>
+          </form>
         </header>
 
         <section className="border border-slate-300 bg-white p-5">
-          <h2 className="mb-4 text-lg font-semibold">Access codes and results</h2>
+          <div className="mb-4 space-y-2">
+            <h2 className="text-lg font-semibold">Access codes and results</h2>
+            <p className="max-w-3xl text-sm text-slate-700">
+              Give each learner the code on the row matching their private label.
+              Closing the session stops new exam starts; learners already in an
+              exam can still submit their current attempt.
+            </p>
+          </div>
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-slate-300">
