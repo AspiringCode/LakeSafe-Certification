@@ -90,3 +90,13 @@ Seed files live in `content/levels`. The import validates:
 - signage `imagePath` files exist under `public/`
 
 The committed Level 1 and Level 2 banks are development starter content. They need LakeSafe partner review before public launch.
+
+## Troubleshooting
+
+### `Cannot find module './vendor-chunks/@auth.js'`
+
+A mixed `.next` build state from overlapping dev/build/start runs. Fix:
+
+1. Stop all project Next.js processes.
+2. Delete the `.next` directory.
+3. Rebuild with `npm.cmd run build` or restart dev with `npm.cmd run dev`.
