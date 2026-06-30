@@ -1,5 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
+import { assertOwnsSession } from "@/server/authz";
 import {
   attempts,
   certificates,
@@ -76,14 +77,22 @@ export async function getTeacherOverview(teacherId: string) {
 }
 
 export async function getSessionResults(teacherId: string, sessionId: string) {
+  await assertOwnsSession(teacherId, sessionId);
+
   const [session] = await db
     .select()
     .from(examSessions)
     .where(eq(examSessions.id, sessionId));
-  const [roster] = session
-    ? await db.select().from(rosters).where(eq(rosters.id, session.rosterId))
-    : [];
-  assertTeacherOwnsSession(session, roster, teacherId);
+  if (!session) {
+    throw new Error("Not authorized");
+  }
+  const [roster] = await db
+    .select()
+    .from(rosters)
+    .where(eq(rosters.id, session.rosterId));
+  if (!roster) {
+    throw new Error("Not authorized");
+  }
 
   const [level] = await db
     .select()

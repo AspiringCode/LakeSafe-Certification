@@ -34,7 +34,12 @@ export default async function SessionPage({
   const session = await auth();
   if (!session) redirect("/login");
   const { id } = await params;
-  const data = await getSessionResults(session.user.id, id);
+  let data;
+  try {
+    data = await getSessionResults(session.user.id, id);
+  } catch {
+    redirect("/dashboard");
+  }
   const overview = await getTeacherOverview(session.user.id);
 
   return (

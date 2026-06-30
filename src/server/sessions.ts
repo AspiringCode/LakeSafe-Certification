@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { assertOwnsRoster, assertOwnsSession } from "@/server/authz";
 import { db } from "@/db/client";
 import {
   examSessions,
@@ -18,10 +19,7 @@ export async function startSession(
   sessionId: string;
   codes: { memberId: string; label: string; code: string }[];
 }> {
-  const [roster] = await db.select().from(rosters).where(eq(rosters.id, rosterId));
-  if (!roster || roster.teacherId !== teacherId) {
-    throw new Error("Roster not found or not owned by teacher");
-  }
+  await assertOwnsRoster(teacherId, rosterId);
 
   const [session] = await db
     .insert(examSessions)
@@ -56,19 +54,7 @@ export async function setSessionStatus(
   sessionId: string,
   status: "open" | "closed",
 ): Promise<void> {
-  const [session] = await db
-    .select()
-    .from(examSessions)
-    .where(eq(examSessions.id, sessionId));
-  if (!session) throw new Error("Session not found");
-
-  const [roster] = await db
-    .select()
-    .from(rosters)
-    .where(eq(rosters.id, session.rosterId));
-  if (!roster || roster.teacherId !== teacherId) {
-    throw new Error("Session not found or not owned by teacher");
-  }
+  await assertOwnsSession(teacherId, sessionId);
 
   await db.update(examSessions).set({ status }).where(eq(examSessions.id, sessionId));
 }
