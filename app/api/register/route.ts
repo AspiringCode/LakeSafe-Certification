@@ -3,20 +3,25 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { hashPassword } from "@/auth/password";
+import { validateRegistration } from "@/auth/validation";
 
 export async function POST(req: Request) {
-  const { email, password, name, orgName } = await req.json();
-  if (!email || !password || !name) {
-    return NextResponse.json(
-      { error: "Missing required fields" },
-      { status: 400 },
-    );
+  const body = (await req.json()) as {
+    email?: string;
+    password?: string;
+    name?: string;
+    orgName?: string;
+  };
+  const validated = validateRegistration(body);
+  if (!validated.ok) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
   }
+  const { email, password, name, orgName } = validated.value;
 
   const [existing] = await db.select().from(users).where(eq(users.email, email));
   if (existing) {
     return NextResponse.json(
-      { error: "Email already registered" },
+      { error: "Could not create account with those details" },
       { status: 409 },
     );
   }
