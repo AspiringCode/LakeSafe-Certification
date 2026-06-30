@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -80,6 +81,6 @@ export async function importAllLevels(): Promise<void> {
   console.log(`Imported ${seeds.length} levels.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   importAllLevels().then(() => process.exit(0));
 }

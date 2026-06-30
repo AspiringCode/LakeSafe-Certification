@@ -36,7 +36,14 @@ export default async function DashboardPage() {
         </header>
 
         <section className="border border-slate-300 bg-white p-5">
-          <h2 className="mb-4 text-lg font-semibold">Rosters</h2>
+          <div className="mb-4 space-y-2">
+            <h2 className="text-lg font-semibold">Rosters</h2>
+            <p className="max-w-3xl text-sm text-slate-700">
+              A roster is a classroom list for one testing group. Each roster member
+              is stored as a label only, such as seat numbers, school IDs, or your
+              own short codes. Keep any real student-name mapping outside LakeSafe.
+            </p>
+          </div>
           <div className="space-y-4">
             {overview.rosters.map((roster) => (
               <form
@@ -48,7 +55,7 @@ export default async function DashboardPage() {
                 <div>
                   <p className="font-semibold">{roster.name}</p>
                   <p className="text-sm text-slate-600">
-                    {roster.memberCount} labels
+                    {roster.memberCount} student labels
                   </p>
                 </div>
                 <select name="levelId" className="border border-slate-300 p-2">
@@ -75,6 +82,7 @@ export default async function DashboardPage() {
             <thead>
               <tr className="border-b border-slate-300">
                 <th className="py-2">Level</th>
+                <th className="py-2">Status</th>
                 <th className="py-2">Attempts</th>
                 <th className="py-2">Passes</th>
                 <th className="py-2"></th>
@@ -84,6 +92,7 @@ export default async function DashboardPage() {
               {overview.sessions.map((s) => (
                 <tr key={s.id} className="border-b border-slate-200">
                   <td className="py-2">{s.levelName}</td>
+                  <td className="py-2 capitalize">{s.status}</td>
                   <td className="py-2">{s.attempts}</td>
                   <td className="py-2">{s.passes}</td>
                   <td className="py-2 text-right">
