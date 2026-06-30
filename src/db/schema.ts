@@ -147,3 +147,11 @@ export const certificates = pgTable("certificates", {
   levelName: text("level_name").notNull(),
   issuedAt: timestamp("issued_at").notNull().defaultNow(),
 });
+
+export const feedback = pgTable("feedback", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").references(() => users.id),
+  message: text("message").notNull(),
+  context: text("context"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

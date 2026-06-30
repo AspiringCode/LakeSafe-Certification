@@ -1,4 +1,5 @@
 import { getAttemptResult, topicSlug } from "@/server/results";
+import { FeedbackLink } from "@/components/FeedbackLink";
 
 export default async function ResultPage({
   params,
@@ -109,6 +110,7 @@ export default async function ResultPage({
             </a>
           </div>
         )}
+        <FeedbackLink context={`/exam/${attemptId}/result`} />
       </section>
     </main>
   );

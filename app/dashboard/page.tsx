@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { getTeacherOverview } from "@/server/dashboard";
 import { startSession } from "@/server/sessions";
 
@@ -104,6 +105,7 @@ export default async function DashboardPage() {
               ))}
             </tbody>
           </table>
+          <FeedbackLink context="/dashboard" />
         </section>
       </section>
     </main>

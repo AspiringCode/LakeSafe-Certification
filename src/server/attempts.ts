@@ -38,6 +38,8 @@ export type LiveAttempt = {
   status: "in_progress" | "submitted";
 } | null;
 
+type QuestionRow = typeof questionsTable.$inferSelect;
+
 export function assertSessionAcceptsStarts(session: { status: string }): void {
   if (session.status !== "open") {
     throw new Error("This exam session is closed. Ask your educator for a new code.");
@@ -58,6 +60,16 @@ export function redemptionDecision(
     return { action: "reject", reason: "Code already used" };
   }
   return { action: "start" };
+}
+
+export function toClientQuestion(question: QuestionRow): ClientQuestion {
+  return {
+    id: question.id,
+    type: question.type,
+    prompt: question.prompt,
+    imagePath: question.imagePath,
+    options: question.options,
+  };
 }
 
 export function finalizeScoring(
@@ -179,13 +191,7 @@ export async function startAttempt(
   const clientQuestions: ClientQuestion[] = order.map((id) => {
     const q = qById.get(id);
     if (!q) throw new Error(`Question ${id} not found`);
-    return {
-      id: q.id,
-      type: q.type,
-      prompt: q.prompt,
-      imagePath: q.imagePath,
-      options: q.options,
-    };
+    return toClientQuestion(q);
   });
 
   return {

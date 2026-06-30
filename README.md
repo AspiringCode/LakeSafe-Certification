@@ -31,6 +31,8 @@ AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
 ```
 
+Do not commit `.env.local`. Use a separate `AUTH_SECRET` for each environment.
+
 4. Install dependencies:
 
 ```bash
