@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { generatePublicId } from "@/cert/id";
 import type { Response } from "@/content/types";
 import { db } from "@/db/client";
@@ -33,10 +33,31 @@ export type AttemptResult = {
   publicId: string | null;
 };
 
+export type LiveAttempt = {
+  id: string;
+  status: "in_progress" | "submitted";
+} | null;
+
 export function assertSessionAcceptsStarts(session: { status: string }): void {
   if (session.status !== "open") {
     throw new Error("This exam session is closed. Ask your educator for a new code.");
   }
+}
+
+export function redemptionDecision(
+  code: { used: boolean },
+  live: LiveAttempt,
+):
+  | { action: "resume"; attemptId: string }
+  | { action: "start" }
+  | { action: "reject"; reason: string } {
+  if (live && live.status === "in_progress") {
+    return { action: "resume", attemptId: live.id };
+  }
+  if (code.used) {
+    return { action: "reject", reason: "Code already used" };
+  }
+  return { action: "start" };
 }
 
 export function finalizeScoring(
@@ -81,27 +102,40 @@ export async function startAttempt(
   const live = existing.find(
     (a) => a.sessionId === codeRow.sessionId && a.status === "in_progress",
   );
-
-  const [session] = await db
-    .select()
-    .from(examSessions)
-    .where(eq(examSessions.id, codeRow.sessionId));
-  if (!session) throw new Error("Exam session not found");
-  assertSessionAcceptsStarts(session);
-
-  const [level] = await db
-    .select()
-    .from(levels)
-    .where(eq(levels.id, session.levelId));
-  if (!level) throw new Error("Level not found");
-
-  const pool = await db
-    .select()
-    .from(questionsTable)
-    .where(eq(questionsTable.levelId, level.id));
+  const decision = redemptionDecision(codeRow, live ?? null);
+  if (decision.action === "reject") {
+    throw new Error(decision.reason);
+  }
 
   let attempt = live;
-  if (!attempt) {
+  if (decision.action === "start") {
+    const [session] = await db
+      .select()
+      .from(examSessions)
+      .where(eq(examSessions.id, codeRow.sessionId));
+    if (!session) throw new Error("Exam session not found");
+    assertSessionAcceptsStarts(session);
+
+    const [claimed] = await db
+      .update(sessionCodes)
+      .set({ used: true })
+      .where(and(eq(sessionCodes.id, codeRow.id), eq(sessionCodes.used, false)))
+      .returning({ id: sessionCodes.id });
+    if (!claimed) {
+      throw new Error("Code already used");
+    }
+
+    const [level] = await db
+      .select()
+      .from(levels)
+      .where(eq(levels.id, session.levelId));
+    if (!level) throw new Error("Level not found");
+
+    const pool = await db
+      .select()
+      .from(questionsTable)
+      .where(eq(questionsTable.levelId, level.id));
+
     const order = selectQuestions(
       pool.map((q) => ({ id: q.id, topicId: q.topicId })),
       level.numQuestions,
@@ -120,11 +154,25 @@ export async function startAttempt(
         responses: {},
       })
       .returning();
-    await db
-      .update(sessionCodes)
-      .set({ used: true })
-      .where(eq(sessionCodes.id, codeRow.id));
   }
+  if (!attempt) {
+    throw new Error("Attempt not found");
+  }
+
+  const [session] = await db
+    .select()
+    .from(examSessions)
+    .where(eq(examSessions.id, codeRow.sessionId));
+  if (!session) throw new Error("Exam session not found");
+  const [level] = await db
+    .select()
+    .from(levels)
+    .where(eq(levels.id, session.levelId));
+  if (!level) throw new Error("Level not found");
+  const pool = await db
+    .select()
+    .from(questionsTable)
+    .where(eq(questionsTable.levelId, level.id));
 
   const order = attempt.questionOrder as string[];
   const qById = new Map(pool.map((q) => [q.id, q]));
