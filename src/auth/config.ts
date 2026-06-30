@@ -36,6 +36,7 @@ if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
 export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
+  trustHost: true,
   providers,
   callbacks: {
     session: ({ session, token }) => {
