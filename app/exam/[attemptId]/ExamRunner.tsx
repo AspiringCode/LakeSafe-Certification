@@ -10,6 +10,9 @@ import { OrderingQuestion } from "@/components/questions/OrderingQuestion";
 import { ScenarioQuestion } from "@/components/questions/ScenarioQuestion";
 import { SignageQuestion } from "@/components/questions/SignageQuestion";
 import { TfJustifyQuestion } from "@/components/questions/TfJustifyQuestion";
+import { Badge } from "@/ui/Badge";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
 
 type AttemptPayload = {
   attemptId: string;
@@ -70,13 +73,13 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
 
   if (!payload) {
     return (
-      <main className="min-h-screen bg-slate-50 p-6">
-        <section className="mx-auto max-w-xl border border-slate-300 bg-white p-6">
-          <h1 className="mb-2 text-xl font-bold">Attempt details not found</h1>
-          <a className="text-sky-800 underline" href="/exam">
+      <main className="min-h-screen bg-surface-base p-6 text-ink">
+        <Card tone="raised" className="mx-auto max-w-xl">
+          <h1 className="mb-2 font-display text-2xl font-semibold">Attempt details not found</h1>
+          <a className="font-semibold text-brand-800 underline underline-offset-4" href="/exam">
             Re-enter exam code
           </a>
-        </section>
+        </Card>
       </main>
     );
   }
@@ -135,59 +138,58 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 text-slate-950 sm:p-6">
-      <section className="mx-auto max-w-4xl">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-slate-300 bg-white p-4">
+    <main className="min-h-screen bg-surface-base p-4 text-ink sm:p-6">
+      <section className="mx-auto max-w-5xl">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-100 bg-surface-raised p-4 shadow-low">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
+            <p className="font-mono text-xs font-semibold uppercase text-brand-700">
               Water-safety literacy exam
             </p>
-            <h1 className="text-xl font-bold">
+            <h1 className="mt-1 font-display text-2xl font-semibold">
               Question {index + 1} of {payload.questions.length}
             </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-slate-600">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge tone="brand">
               {answered}/{payload.questions.length} answered
-            </span>
+            </Badge>
             <CountdownTimer expiresAt={payload.expiresAt} onExpire={submit} />
           </div>
         </header>
 
-        <div className="border border-slate-300 bg-white p-5">
+        <Card tone="plain" className="p-5 md:p-7">
           {renderQuestion()}
-        </div>
+        </Card>
 
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-slate-600">
+          <span className="min-h-6 text-sm font-medium text-ink-soft" aria-live="polite">
             {saving === "saving" ? "Saving..." : saving === "saved" ? "Saved" : ""}
           </span>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
-              className="border border-slate-300 bg-white px-4 py-2 disabled:text-slate-400"
+              variant="secondary"
               disabled={index === 0}
               onClick={() => setIndex((i) => Math.max(0, i - 1))}
             >
               Previous
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="border border-slate-300 bg-white px-4 py-2 disabled:text-slate-400"
+              variant="secondary"
               disabled={index === payload.questions.length - 1}
               onClick={() =>
                 setIndex((i) => Math.min(payload.questions.length - 1, i + 1))
               }
             >
               Next
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="bg-sky-800 px-4 py-2 font-semibold text-white"
               onClick={submit}
             >
               Submit
-            </button>
+            </Button>
           </div>
         </footer>
       </section>

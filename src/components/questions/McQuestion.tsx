@@ -2,6 +2,7 @@
 
 import type { Response } from "@/content/types";
 import type { ClientQuestion } from "@/server/attempts";
+import { cx } from "@/ui/classes";
 
 export function McQuestion({
   question,
@@ -17,21 +18,22 @@ export function McQuestion({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-4 text-lg font-semibold text-slate-950">
+      <legend className="mb-5 font-display text-2xl font-semibold leading-tight text-ink">
         {question.prompt}
       </legend>
       {options.map((opt, i) => (
         <label
           key={opt}
-          className={`block cursor-pointer border p-3 transition ${
+          className={cx(
+            "flex cursor-pointer items-start gap-3 rounded-md border p-4 transition duration-200",
             selected === i
-              ? "border-sky-800 bg-sky-50"
-              : "border-slate-300 bg-white hover:border-slate-500"
-          }`}
+              ? "border-brand-700 bg-brand-50 shadow-low"
+              : "border-brand-100 bg-surface-raised hover:border-brand-300",
+          )}
         >
           <input
             type="radio"
-            className="mr-3"
+            className="mt-1 size-4 accent-brand-800"
             name={question.id}
             checked={selected === i}
             onChange={() =>
@@ -41,7 +43,7 @@ export function McQuestion({
               })
             }
           />
-          {opt}
+          <span className="leading-6 text-ink">{opt}</span>
         </label>
       ))}
     </fieldset>

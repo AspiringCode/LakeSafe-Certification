@@ -2,6 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
+import { Field } from "@/ui/Field";
+import { Input } from "@/ui/Input";
 
 export default function ExamCodePage() {
   const router = useRouter();
@@ -31,27 +35,34 @@ export default function ExamCodePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-950">
-      <section className="mx-auto max-w-md border border-slate-300 bg-white p-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-sky-800">
-          LakeSafe literacy exam
-        </p>
-        <h1 className="mb-6 text-2xl font-bold">Enter exam code</h1>
-        {error ? <p className="mb-4 text-sm text-red-700">{error}</p> : null}
-        <input
-          className="mb-4 w-full border border-slate-300 p-3 font-mono uppercase"
-          placeholder="ABC234"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-        <button
-          type="button"
-          className="w-full bg-sky-800 p-3 font-semibold text-white disabled:bg-slate-400"
-          disabled={loading || !code.trim()}
-          onClick={start}
-        >
-          {loading ? "Starting..." : "Start exam"}
-        </button>
+    <main className="min-h-screen bg-surface-base px-5 py-10 text-ink">
+      <section className="mx-auto max-w-md">
+        <Card tone="raised" className="space-y-5 p-6 md:p-8">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase text-brand-700">LakeSafe literacy exam</p>
+            <h1 className="mt-3 font-display text-3xl font-semibold">Enter exam code</h1>
+            <p className="mt-2 text-sm leading-6 text-ink-soft">
+              Use the access code from your educator. Codes are short, single-use, and tied to the current session.
+            </p>
+          </div>
+          {error ? (
+            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <Field label="Access code" htmlFor="code">
+            <Input
+              id="code"
+              className="font-mono uppercase tracking-wide"
+              placeholder="ABC234"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </Field>
+          <Button type="button" className="w-full" disabled={loading || !code.trim()} loading={loading} onClick={start}>
+            Start exam
+          </Button>
+        </Card>
       </section>
     </main>
   );

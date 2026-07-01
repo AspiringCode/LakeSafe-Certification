@@ -3,6 +3,10 @@
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
+import { Field } from "@/ui/Field";
+import { Input } from "@/ui/Input";
 
 export default function Login() {
   const router = useRouter();
@@ -30,43 +34,35 @@ export default function Login() {
   }
 
   return (
-    <form className="mx-auto max-w-sm space-y-4 p-8" onSubmit={submit}>
-      <h1 className="text-2xl font-bold">Educator sign in</h1>
-      {error ? (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <label className="block">
-        <span className="text-sm font-medium">Email</span>
-        <input
-          className="mt-1 w-full border p-2"
-          type="email"
-          name="email"
-          autoComplete="email"
-          required
-        />
-      </label>
-      <label className="block">
-        <span className="text-sm font-medium">Password</span>
-        <input
-          className="mt-1 w-full border p-2"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      <button
-        type="submit"
-        className="w-full rounded bg-sky-800 p-2 text-white disabled:bg-slate-400"
-        disabled={loading}
-      >
-        {loading ? "Signing in..." : "Sign in"}
-      </button>
-      <a className="block text-sm text-sky-700" href="/register">
-        Create an educator account
-      </a>
-    </form>
+    <main className="min-h-screen bg-surface-base px-5 py-10 text-ink">
+      <form className="mx-auto max-w-md" onSubmit={submit}>
+        <Card tone="raised" className="space-y-5 p-6 md:p-8">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Educator access</p>
+            <h1 className="mt-3 font-display text-3xl font-semibold">Sign in</h1>
+            <p className="mt-2 text-sm leading-6 text-ink-soft">
+              Manage rosters, open or close sessions, and review water-safety literacy results.
+            </p>
+          </div>
+          {error ? (
+            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <Field label="Email" htmlFor="email">
+            <Input id="email" type="email" name="email" autoComplete="email" required />
+          </Field>
+          <Field label="Password" htmlFor="password">
+            <Input id="password" type="password" name="password" autoComplete="current-password" required />
+          </Field>
+          <Button type="submit" className="w-full" loading={loading}>
+            Sign in
+          </Button>
+          <a className="block text-sm font-semibold text-brand-800 underline underline-offset-4" href="/register">
+            Create an educator account
+          </a>
+        </Card>
+      </form>
+    </main>
   );
 }

@@ -30,10 +30,16 @@ export function CountdownTimer({
     .toString()
     .padStart(2, "0");
   const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+  const urgent = totalSeconds <= 120;
 
   return (
-    <div className="border border-slate-300 bg-white px-3 py-2 font-mono text-sm">
-      {minutes}:{seconds}
+    <div
+      className={`rounded-md border px-3 py-2 font-mono text-sm font-semibold shadow-low ${
+        urgent ? "border-amber-300 bg-amber-50 text-amber-900" : "border-brand-100 bg-surface-raised text-brand-900"
+      }`}
+      aria-label={`Time remaining ${minutes} minutes and ${seconds} seconds`}
+    >
+      <span aria-hidden="true">{minutes}:{seconds}</span>
     </div>
   );
 }

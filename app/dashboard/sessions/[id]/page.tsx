@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getTeacherOverview, getSessionResults } from "@/server/dashboard";
 import { setSessionStatus, startSession } from "@/server/sessions";
+import { Badge } from "@/ui/Badge";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
+import { PageHeader } from "@/ui/PageHeader";
 
 async function startAnotherSessionAction(formData: FormData) {
   "use server";
@@ -43,19 +47,13 @@ export default async function SessionPage({
   const overview = await getTeacherOverview(session.user.id);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-950">
-      <section className="mx-auto max-w-5xl space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-4 border border-slate-300 bg-white p-5">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
-              Exam session
-            </p>
-            <h1 className="text-2xl font-bold">{data.session.levelName}</h1>
-            <p className="text-sm text-slate-700">{data.session.rosterName}</p>
-            <p className="text-sm text-slate-700">
-              Status: <span className="font-semibold capitalize">{data.session.status}</span>
-            </p>
-          </div>
+    <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
+      <section className="mx-auto max-w-6xl space-y-6">
+        <PageHeader
+          eyebrow="Exam session"
+          title={data.session.levelName}
+          description={`${data.session.rosterName}. Closing the session stops new exam starts; learners already in an exam can still submit their current attempt.`}
+          actions={
           <form action={setSessionStatusAction}>
             <input type="hidden" name="sessionId" value={data.session.id} />
             <input
@@ -63,64 +61,73 @@ export default async function SessionPage({
               name="status"
               value={data.session.status === "open" ? "closed" : "open"}
             />
-            <button className="border border-slate-900 px-4 py-2 font-semibold">
+            <Button type="submit" variant={data.session.status === "open" ? "secondary" : "primary"}>
               {data.session.status === "open" ? "Close session" : "Reopen session"}
-            </button>
+            </Button>
           </form>
-        </header>
+          }
+        />
 
-        <section className="border border-slate-300 bg-white p-5">
-          <div className="mb-4 space-y-2">
-            <h2 className="text-lg font-semibold">Access codes and results</h2>
-            <p className="max-w-3xl text-sm text-slate-700">
+        <Card tone="brand" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Session is {data.session.status}</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-brand-50">
               Give each learner the code on the row matching their private label.
-              Closing the session stops new exam starts; learners already in an
-              exam can still submit their current attempt.
             </p>
           </div>
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-slate-300">
-                <th className="py-2">Label</th>
-                <th className="py-2">Code</th>
-                <th className="py-2">Status</th>
-                <th className="py-2">Score</th>
-                <th className="py-2">Certificate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.memberId} className="border-b border-slate-200">
-                  <td className="py-2">{row.label}</td>
-                  <td className="py-2 font-mono">{row.code}</td>
-                  <td className="py-2">{row.status}</td>
-                  <td className="py-2">{row.score ?? "-"}</td>
-                  <td className="py-2">
-                    {row.certificatePublicId ? (
-                      <a
-                        className="text-sky-800 underline"
-                        href={`/verify/${row.certificatePublicId}`}
-                      >
-                        {row.certificatePublicId}
-                      </a>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
+          <Badge tone={data.session.status === "open" ? "success" : "neutral"} className="capitalize">
+            {data.session.status}
+          </Badge>
+        </Card>
+
+        <Card tone="plain" className="space-y-4">
+          <h2 className="font-display text-2xl font-semibold">Access codes and results</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[48rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-brand-100 text-ink-soft">
+                  <th className="py-3 pr-4 font-semibold">Label</th>
+                  <th className="py-3 pr-4 font-semibold">Code</th>
+                  <th className="py-3 pr-4 font-semibold">Status</th>
+                  <th className="py-3 pr-4 font-semibold">Score</th>
+                  <th className="py-3 font-semibold">Certificate</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.memberId} className="border-b border-brand-100">
+                    <td className="py-3 pr-4 font-semibold">{row.label}</td>
+                    <td className="py-3 pr-4">
+                      <span className="rounded-md bg-accent-100 px-2 py-1 font-mono font-semibold text-accent-900">
+                        {row.code}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4">{row.status}</td>
+                    <td className="py-3 pr-4">{row.score ?? "-"}</td>
+                    <td className="py-3">
+                      {row.certificatePublicId ? (
+                        <a className="font-semibold text-brand-800 underline underline-offset-4" href={`/verify/${row.certificatePublicId}`}>
+                          {row.certificatePublicId}
+                        </a>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
         <form
           action={startAnotherSessionAction}
-          className="flex flex-wrap items-end gap-3 border border-slate-300 bg-white p-5"
+          className="flex flex-wrap items-end gap-3 rounded-lg border border-brand-100 bg-surface-raised p-5 shadow-low"
         >
           <input type="hidden" name="rosterId" value={data.session.rosterId} />
-          <label>
-            <span className="block text-sm font-medium">Start another level</span>
-            <select name="levelId" className="mt-1 border border-slate-300 p-2">
+          <label className="grid gap-2">
+            <span className="block text-sm font-semibold">Start another level for this roster</span>
+            <select name="levelId" className="min-h-11 rounded-md border border-brand-200 bg-surface-raised px-3 text-sm text-ink shadow-low">
               {overview.levels.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.name}
@@ -128,9 +135,7 @@ export default async function SessionPage({
               ))}
             </select>
           </label>
-          <button className="bg-sky-800 px-4 py-2 font-semibold text-white">
-            Start session
-          </button>
+          <Button type="submit">Start session</Button>
         </form>
       </section>
     </main>

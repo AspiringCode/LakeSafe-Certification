@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Response } from "@/content/types";
 import type { ClientQuestion } from "@/server/attempts";
+import { cx } from "@/ui/classes";
 
 type TfOptions = {
   verdict: ["True", "False"];
@@ -43,22 +44,23 @@ export function TfJustifyQuestion({
 
   return (
     <fieldset className="space-y-5">
-      <legend className="text-lg font-semibold text-slate-950">
+      <legend className="font-display text-2xl font-semibold leading-tight text-ink">
         {question.prompt}
       </legend>
       <div className="grid grid-cols-2 gap-3">
         {options.verdict.map((v) => (
           <label
             key={v}
-            className={`cursor-pointer border p-3 ${
+            className={cx(
+              "flex cursor-pointer items-center gap-3 rounded-md border p-4 font-semibold transition duration-200",
               partial.verdict === v
-                ? "border-sky-800 bg-sky-50"
-                : "border-slate-300 bg-white"
-            }`}
+                ? "border-brand-700 bg-brand-50 shadow-low"
+                : "border-brand-100 bg-surface-raised hover:border-brand-300",
+            )}
           >
             <input
               type="radio"
-              className="mr-3"
+              className="size-4 accent-brand-800"
               name={`${question.id}-verdict`}
               checked={partial.verdict === v}
               onChange={() => emit({ verdict: v })}
@@ -71,20 +73,21 @@ export function TfJustifyQuestion({
         {options.reasons.map((reason, i) => (
           <label
             key={reason}
-            className={`block cursor-pointer border p-3 ${
+            className={cx(
+              "flex cursor-pointer items-start gap-3 rounded-md border p-4 transition duration-200",
               partial.reasonIndex === i
-                ? "border-sky-800 bg-sky-50"
-                : "border-slate-300 bg-white"
-            }`}
+                ? "border-brand-700 bg-brand-50 shadow-low"
+                : "border-brand-100 bg-surface-raised hover:border-brand-300",
+            )}
           >
             <input
               type="radio"
-              className="mr-3"
+              className="mt-1 size-4 accent-brand-800"
               name={`${question.id}-reason`}
               checked={partial.reasonIndex === i}
               onChange={() => emit({ reasonIndex: i })}
             />
-            {reason}
+            <span className="leading-6 text-ink">{reason}</span>
           </label>
         ))}
       </div>

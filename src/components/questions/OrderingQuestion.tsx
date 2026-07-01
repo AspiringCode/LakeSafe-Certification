@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Response } from "@/content/types";
 import type { ClientQuestion } from "@/server/attempts";
+import { Button } from "@/ui/Button";
 
 export function OrderingQuestion({
   question,
@@ -38,7 +39,7 @@ export function OrderingQuestion({
 
   return (
     <div>
-      <p className="mb-4 text-lg font-semibold text-slate-950">
+      <p className="mb-5 font-display text-2xl font-semibold leading-tight text-ink">
         {question.prompt}
       </p>
       <ol className="space-y-3">
@@ -52,28 +53,20 @@ export function OrderingQuestion({
               if (dragFrom !== null) move(dragFrom, pos);
               setDragFrom(null);
             }}
-            className="flex items-center gap-2 border border-slate-300 bg-white p-3"
+            className="grid gap-3 rounded-md border border-brand-100 bg-surface-raised p-4 shadow-low sm:grid-cols-[auto_1fr_auto]"
           >
-            <span className="flex h-7 w-7 items-center justify-center bg-slate-900 text-sm text-white">
+            <span className="flex size-9 items-center justify-center rounded-md bg-brand-900 font-mono text-sm font-semibold text-ink-inverse">
               {pos + 1}
             </span>
-            <span className="flex-1">{items[itemIdx]}</span>
-            <button
-              type="button"
-              aria-label="Move up"
-              className="border border-slate-300 px-2 py-1"
-              onClick={() => move(pos, pos - 1)}
-            >
-              Up
-            </button>
-            <button
-              type="button"
-              aria-label="Move down"
-              className="border border-slate-300 px-2 py-1"
-              onClick={() => move(pos, pos + 1)}
-            >
-              Down
-            </button>
+            <span className="leading-6 text-ink">{items[itemIdx]}</span>
+            <span className="flex gap-2">
+              <Button type="button" variant="secondary" size="sm" aria-label={`Move ${items[itemIdx]} up`} onClick={() => move(pos, pos - 1)}>
+                Up
+              </Button>
+              <Button type="button" variant="secondary" size="sm" aria-label={`Move ${items[itemIdx]} down`} onClick={() => move(pos, pos + 1)}>
+                Down
+              </Button>
+            </span>
           </li>
         ))}
       </ol>
