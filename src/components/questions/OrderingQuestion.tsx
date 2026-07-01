@@ -60,10 +60,10 @@ export function OrderingQuestion({
             </span>
             <span className="leading-6 text-ink">{items[itemIdx]}</span>
             <span className="flex gap-2">
-              <Button type="button" variant="secondary" size="sm" aria-label={`Move ${items[itemIdx]} up`} onClick={() => move(pos, pos - 1)}>
+              <Button type="button" variant="secondary" size="sm" aria-label="Move up" title={`Move ${items[itemIdx]} up`} onClick={() => move(pos, pos - 1)}>
                 Up
               </Button>
-              <Button type="button" variant="secondary" size="sm" aria-label={`Move ${items[itemIdx]} down`} onClick={() => move(pos, pos + 1)}>
+              <Button type="button" variant="secondary" size="sm" aria-label="Move down" title={`Move ${items[itemIdx]} down`} onClick={() => move(pos, pos + 1)}>
                 Down
               </Button>
             </span>

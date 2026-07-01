@@ -62,25 +62,48 @@ npm test
 npm run build
 ```
 
-## Deployment
+## Production deployment
 
-Deploy to Vercel as a standard Next.js app.
+Deploy to the default Vercel URL for this beta. Do not configure a custom domain in this phase.
 
-Set the same environment variables in Vercel:
-
-- `DATABASE_URL`
-- `AUTH_SECRET`
-- `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` if Google sign-in is used
-- `NEXT_PUBLIC_BASE_URL`, for example `https://certify.lakesafeinitiative.org`
-
-After the Neon database is available, run the migration and seed commands once against the production database:
+1. Create a dedicated Neon production branch. Do not reuse the dev branch connection string.
+2. In Vercel, create a standard Next.js project from this repository root.
+3. Set Production environment variables:
 
 ```bash
-npm run db:migrate
-npm run db:seed
+DATABASE_URL=postgres://...pooled-production-branch...?sslmode=require
+AUTH_SECRET=replace-with-a-new-production-only-secret
+NEXT_PUBLIC_BASE_URL=https://your-vercel-project.vercel.app
 ```
 
-The default Vercel build command, `next build`, is sufficient.
+Leave Google OAuth variables unset for launch. Email/password auth is the only enabled provider.
+
+4. Apply schema and seed the production branch:
+
+```bash
+npm.cmd run db:migrate
+npm.cmd run db:seed
+```
+
+5. Confirm production counts and migration state:
+
+- 2 levels exist.
+- 123 questions exist.
+- `feedback` table exists.
+
+6. Deploy with Vercel's default Next.js build command.
+
+7. Smoke-test the live URL:
+
+- Register an educator.
+- Create a roster using labels only.
+- Start a session and copy an access code.
+- Complete an exam, including the ordering question with keyboard controls.
+- Refresh mid-exam and confirm the attempt resumes.
+- Submit and confirm results render.
+- On pass, download the certificate PDF.
+- Verify the certificate record by ID on `/verify`.
+- Submit beta feedback from the dashboard or result page.
 
 ## Content
 

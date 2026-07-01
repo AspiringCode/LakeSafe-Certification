@@ -1,5 +1,8 @@
 import { getAttemptResult, topicSlug } from "@/server/results";
 import { FeedbackLink } from "@/components/FeedbackLink";
+import { Badge } from "@/ui/Badge";
+import { Card } from "@/ui/Card";
+import { PageHeader } from "@/ui/PageHeader";
 
 export default async function ResultPage({
   params,
@@ -11,13 +14,13 @@ export default async function ResultPage({
 
   if (!result) {
     return (
-      <main className="min-h-screen bg-slate-50 p-6 text-slate-950">
-        <section className="mx-auto max-w-2xl border border-slate-300 bg-white p-6">
-          <h1 className="mb-2 text-2xl font-bold">Result not available</h1>
-          <a className="text-sky-800 underline" href="/exam">
+      <main className="min-h-screen bg-surface-base p-6 text-ink">
+        <Card tone="raised" className="mx-auto max-w-2xl">
+          <h1 className="mb-2 font-display text-2xl font-semibold">Result not available</h1>
+          <a className="font-semibold text-brand-800 underline underline-offset-4" href="/exam">
             Enter an exam code
           </a>
-        </section>
+        </Card>
       </main>
     );
   }
@@ -27,68 +30,75 @@ export default async function ResultPage({
   );
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 text-slate-950 sm:p-6">
-      <section className="mx-auto max-w-3xl border border-slate-300 bg-white p-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-sky-800">
-          Exam result
-        </p>
-        <h1 className="text-3xl font-bold">
-          {result.passed ? "Passed" : "Review and retry"}
-        </h1>
-        <p className="mt-3 text-lg">
-          Score:{" "}
-          <span className="font-semibold">
-            {result.rawScore}/{result.total}
-          </span>
-        </p>
+    <main className="min-h-screen bg-surface-base p-4 text-ink sm:p-6">
+      <section className="mx-auto max-w-5xl space-y-6">
+        <Card tone="plain" className={result.passed ? "space-y-4 border-green-200 bg-green-50" : "space-y-4"}>
+          <PageHeader
+            eyebrow="Exam result"
+            title={result.passed ? "Passed" : "Review and retry"}
+            description={
+              result.passed
+                ? "Your certificate record is ready. Verification confirms that a record exists under the typed name."
+                : "Review the topic links below, then ask your educator for another access code when you are ready."
+            }
+            actions={<Badge tone={result.passed ? "success" : "warning"}>{result.rawScore}/{result.total}</Badge>}
+          />
+        </Card>
 
-        <h2 className="mt-8 text-lg font-semibold">Topic breakdown</h2>
-        <table className="mt-3 w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-slate-300">
-              <th className="py-2">Topic</th>
-              <th className="py-2 text-right">Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(result.topicBreakdown).map(([topic, row]) => (
-              <tr key={topic} className="border-b border-slate-200">
-                <td className="py-2">{topic}</td>
-                <td className="py-2 text-right">
-                  {row.correct}/{row.total}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Card tone="plain" className="space-y-4">
+          <h2 className="font-display text-2xl font-semibold">Topic breakdown</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-brand-100 text-ink-soft">
+                  <th className="py-3 pr-4 font-semibold">Topic</th>
+                  <th className="py-3 text-right font-semibold">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(result.topicBreakdown).map(([topic, row]) => (
+                  <tr key={topic} className="border-b border-brand-100">
+                    <td className="py-3 pr-4">{topic}</td>
+                    <td className="py-3 text-right font-semibold">
+                      {row.correct}/{row.total}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
         {result.passed && result.publicId ? (
-          <div className="mt-8 border border-sky-800 bg-sky-50 p-4">
-            <h2 className="font-semibold">Certificate ready</h2>
-            <div className="mt-3 flex flex-wrap gap-3">
+          <Card tone="plain">
+            <h2 className="font-display text-2xl font-semibold">Certificate ready</h2>
+            <p className="mt-2 text-sm leading-6 text-ink-soft">
+              Keep the record ID with your certificate. The verification page confirms the certificate record only.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
               <a
-                className="bg-sky-800 px-4 py-2 font-semibold text-white"
+                className="inline-flex min-h-11 items-center rounded-md bg-brand-800 px-4 font-semibold text-ink-inverse shadow-low hover:bg-brand-700"
                 href={`/api/certificates/${result.publicId}/pdf`}
               >
                 Download certificate
               </a>
               <a
-                className="border border-sky-800 px-4 py-2 text-sky-900"
+                className="inline-flex min-h-11 items-center rounded-md border border-brand-200 bg-surface-raised px-4 font-semibold text-brand-900 shadow-low hover:bg-brand-50"
                 href={`/verify/${result.publicId}`}
               >
                 Verify record
               </a>
             </div>
-          </div>
+          </Card>
         ) : (
-          <div className="mt-8 border border-slate-300 bg-slate-50 p-4">
-            <h2 className="font-semibold">Study topics</h2>
+          <Card tone="muted">
+            <h2 className="font-display text-2xl font-semibold">Study topics</h2>
             {weakTopics.length ? (
-              <ul className="mt-3 list-disc space-y-2 pl-5">
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {weakTopics.map(([topic]) => (
-                  <li key={topic}>
+                  <li key={topic} className="rounded-md bg-surface-raised p-4 shadow-low">
                     <a
-                      className="text-sky-800 underline"
+                      className="font-semibold text-brand-800 underline underline-offset-4"
                       href={`/resources#${topicSlug(topic)}`}
                     >
                       {topic}
@@ -97,18 +107,18 @@ export default async function ResultPage({
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-slate-700">
+              <p className="mt-3 text-sm leading-6 text-ink-soft">
                 Review the study guide, then ask your educator for a fresh exam
                 code.
               </p>
             )}
             <a
-              className="mt-4 inline-block border border-slate-400 bg-white px-4 py-2"
+              className="mt-5 inline-flex min-h-11 items-center rounded-md border border-brand-200 bg-surface-raised px-4 font-semibold text-brand-900 shadow-low hover:bg-brand-50"
               href="/exam"
             >
               Enter another exam code
             </a>
-          </div>
+          </Card>
         )}
         <FeedbackLink context={`/exam/${attemptId}/result`} />
       </section>
