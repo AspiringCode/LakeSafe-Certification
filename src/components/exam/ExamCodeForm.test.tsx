@@ -22,6 +22,21 @@ describe("ExamCodeForm", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 
+  it("uses the dark-tone student action styling without active color shifts", () => {
+    render(<ExamCodeForm tone="dark" submitLabel="Continue" />);
+
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveClass(
+      "bg-brand-800",
+      "text-ink-inverse",
+      "hover:bg-accent-300",
+      "hover:text-brand-950",
+      "active:translate-y-px",
+    );
+    expect(screen.getByRole("button", { name: "Continue" }).className).not.toContain(
+      "active:bg-",
+    );
+  });
+
   it("shows an inline error when the code cannot start an attempt", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ error: "This code has already been used" }), {

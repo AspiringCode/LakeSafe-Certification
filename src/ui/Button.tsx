@@ -17,7 +17,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: "border border-brand-200 bg-surface-raised text-brand-900 shadow-low hover:bg-brand-50",
   quiet: "text-brand-800 hover:bg-brand-50 active:bg-brand-100",
   danger: "bg-safety-red text-ink-inverse shadow-low hover:bg-red-800 active:bg-red-900",
-  accent: "bg-accent-300 text-brand-950 shadow-low hover:bg-accent-200 active:bg-accent-400",
+  accent: "bg-brand-800 text-ink-inverse shadow-low hover:bg-accent-300 hover:text-brand-950",
 };
 
 const sizes: Record<ButtonSize, string> = {
