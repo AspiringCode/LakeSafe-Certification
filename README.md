@@ -67,16 +67,23 @@ npm run build
 Launch domain is `certify.lakesafeinitiative.org`. DNS for that subdomain is
 controlled by the LakeSafe organization, not this project, so deployment
 proceeds on the Vercel-provided URL first; the custom domain is added once the
-CNAME record resolves (see the DNS request doc once it's committed). Set
+CNAME record resolves (see `docs/dns-request.md`). Set
 `NEXT_PUBLIC_BASE_URL` to the final custom domain from the start so no
 production certificate is ever issued with a verification URL that later stops
 resolving.
 
-1. **Done.** A dedicated Neon production branch named `production` exists,
-   isolated from the `dev` branch (the original default branch was renamed
-   `dev` -- it had been used as the working database, not a real production
-   branch, despite its old name). Schema and content are seeded: 2 levels, 123
-   questions, 0 feedback/user rows.
+### Runbook (repeat these steps on a fresh environment)
+
+1. Create a dedicated Neon production branch, isolated from the `dev`
+   branch. **If branching from an existing database with `neonctl branches
+   create --schema-only`**, note that schema-only branches copy table
+   structure with zero rows -- including zero rows in Drizzle's own
+   `drizzle.__drizzle_migrations` bookkeeping table. Reconcile that table
+   (insert the same `id`/`hash`/`created_at` rows present on the source
+   branch) before running `db:migrate` on the new branch, or the migrator
+   will try to `CREATE TABLE` objects that already exist and fail. After
+   reconciling, `npm.cmd run db:migrate` correctly no-ops, and
+   `npm.cmd run db:seed` imports content normally.
 2. In Vercel, create a standard Next.js project from this repository root.
 3. Set Production environment variables:
 
@@ -100,38 +107,47 @@ https://your-vercel-project.vercel.app/api/auth/callback/google
 
 Then set both `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in the same Vercel environment. Google users must have a Google-verified email address; their educator account is created automatically on first sign-in. Keep both variables unset to hide Google sign-in.
 
-4. **Done.** Schema and content applied to the `production` branch.
-   Note for anyone repeating this on a fresh project: the `production` branch
-   was created with `neonctl branches create --schema-only`, which copies table
-   structure from the parent branch with zero rows -- faster than migrating an
-   empty database from scratch, but it also copies zero rows into Drizzle's own
-   `drizzle.__drizzle_migrations` bookkeeping table. Reconcile that table
-   (insert the same `id`/`hash`/`created_at` rows present on `dev`) before
-   running `db:migrate` on the new branch, or the migrator will try to
-   `CREATE TABLE` objects that already exist and fail. After reconciling,
-   `npm.cmd run db:migrate` correctly no-ops, and `npm.cmd run db:seed` imports
-   content normally.
-
-5. **Done.** Confirmed production counts and migration state:
-
-- 2 levels exist.
-- 123 questions exist.
-- `feedback` table exists, 0 rows.
-- `users` table exists, 0 rows (production starts with no accounts).
-
+4. Apply schema and seed content to the production branch (`npm.cmd run db:migrate` then `npm.cmd run db:seed`).
+5. Confirm production counts and migration state match the seed content (currently: 2 levels, 123 questions).
 6. Deploy with Vercel's default Next.js build command.
-
 7. Smoke-test the live URL:
 
 - Register an educator.
 - Create a roster using labels only.
 - Start a session and copy an access code.
-- Complete an exam, including the ordering question with keyboard controls.
+- Complete an exam, including the ordering question with keyboard controls, and confirm a signage question renders correctly if one is drawn.
 - Refresh mid-exam and confirm the attempt resumes.
 - Submit and confirm results render.
 - On pass, download the certificate PDF.
 - Verify the certificate record by ID on `/verify`.
+- Let one attempt run past its time limit and confirm it auto-submits server-side.
 - Submit beta feedback from the dashboard or result page.
+- Delete any test data created during the smoke test from the production database afterward.
+
+### Setup log -- 2026-07-23
+
+The steps above were completed for this deployment:
+
+- Neon: the project's only branch was misleadingly named `production` but had
+  actually been used as the working/dev database. Renamed it to `dev`, then
+  created a genuinely isolated `production` branch (schema-only from `dev`,
+  migration tracking reconciled per the runbook note above). Verified: 2
+  levels, 123 questions, 0 feedback/user rows.
+- Vercel: project `aspiringcodes-projects/lakesafe-certification`, connected
+  to GitHub. Production env set (`DATABASE_URL`, a fresh distinct
+  `AUTH_SECRET`, `NEXT_PUBLIC_BASE_URL=https://certify.lakesafeinitiative.org`).
+  Google OAuth vars deliberately unset. Deployed and live at
+  `https://lakesafe-certification.vercel.app`.
+- Custom domain `certify.lakesafeinitiative.org` added in Vercel; the DNS
+  record request is drafted in `docs/dns-request.md` but **has not been sent
+  yet**. Until the record resolves, the app is reachable only on the Vercel
+  URL -- do not issue real production certificates before then, since
+  `NEXT_PUBLIC_BASE_URL` already points at the not-yet-resolving domain.
+- Live smoke test: see `docs/launch-smoke-test.md`. Result: **CONDITIONAL**
+  -- the full flow passed, but live signage-question rendering and real-time
+  timer auto-submit were not independently exercised (both are covered by the
+  automated suite only). Launch approval is pending an explicit decision on
+  whether that coverage is sufficient, or a follow-up live check.
 
 ## Content
 

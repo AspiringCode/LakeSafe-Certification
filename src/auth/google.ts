@@ -33,6 +33,11 @@ export async function findOrCreateGoogleUser(
   const googleUser = getVerifiedGoogleProfile(profile);
   if (!googleUser) return null;
 
+  // Intentional "trust the verified IdP" account linking: a Google sign-in
+  // with a verified email matching an existing (e.g. password-based)
+  // educator account signs in as that account, with no additional check.
+  // Safe because getVerifiedGoogleProfile above already requires
+  // email_verified === true.
   const existing = await store.findByEmail(googleUser.email);
   return existing ?? store.createTeacher(googleUser);
 }
