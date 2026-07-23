@@ -64,16 +64,26 @@ npm run build
 
 ## Production deployment
 
-Deploy to the default Vercel URL for this beta. Do not configure a custom domain in this phase.
+Launch domain is `certify.lakesafeinitiative.org`. DNS for that subdomain is
+controlled by the LakeSafe organization, not this project, so deployment
+proceeds on the Vercel-provided URL first; the custom domain is added once the
+CNAME record resolves (see the DNS request doc once it's committed). Set
+`NEXT_PUBLIC_BASE_URL` to the final custom domain from the start so no
+production certificate is ever issued with a verification URL that later stops
+resolving.
 
-1. Create a dedicated Neon production branch. Do not reuse the dev branch connection string.
+1. **Done.** A dedicated Neon production branch named `production` exists,
+   isolated from the `dev` branch (the original default branch was renamed
+   `dev` -- it had been used as the working database, not a real production
+   branch, despite its old name). Schema and content are seeded: 2 levels, 123
+   questions, 0 feedback/user rows.
 2. In Vercel, create a standard Next.js project from this repository root.
 3. Set Production environment variables:
 
 ```bash
 DATABASE_URL=postgres://...pooled-production-branch...?sslmode=require
 AUTH_SECRET=replace-with-a-new-production-only-secret
-NEXT_PUBLIC_BASE_URL=https://your-vercel-project.vercel.app
+NEXT_PUBLIC_BASE_URL=https://certify.lakesafeinitiative.org
 ```
 
 To enable Google OAuth, create a Google OAuth 2.0 Web application and add this authorized redirect URI:
@@ -84,18 +94,24 @@ https://your-vercel-project.vercel.app/api/auth/callback/google
 
 Then set both `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in the same Vercel environment. Google users must have a Google-verified email address; their educator account is created automatically on first sign-in. Keep both variables unset to hide Google sign-in.
 
-4. Apply schema and seed the production branch:
+4. **Done.** Schema and content applied to the `production` branch.
+   Note for anyone repeating this on a fresh project: the `production` branch
+   was created with `neonctl branches create --schema-only`, which copies table
+   structure from the parent branch with zero rows -- faster than migrating an
+   empty database from scratch, but it also copies zero rows into Drizzle's own
+   `drizzle.__drizzle_migrations` bookkeeping table. Reconcile that table
+   (insert the same `id`/`hash`/`created_at` rows present on `dev`) before
+   running `db:migrate` on the new branch, or the migrator will try to
+   `CREATE TABLE` objects that already exist and fail. After reconciling,
+   `npm.cmd run db:migrate` correctly no-ops, and `npm.cmd run db:seed` imports
+   content normally.
 
-```bash
-npm.cmd run db:migrate
-npm.cmd run db:seed
-```
-
-5. Confirm production counts and migration state:
+5. **Done.** Confirmed production counts and migration state:
 
 - 2 levels exist.
 - 123 questions exist.
-- `feedback` table exists.
+- `feedback` table exists, 0 rows.
+- `users` table exists, 0 rows (production starts with no accounts).
 
 6. Deploy with Vercel's default Next.js build command.
 
