@@ -76,7 +76,13 @@ AUTH_SECRET=replace-with-a-new-production-only-secret
 NEXT_PUBLIC_BASE_URL=https://your-vercel-project.vercel.app
 ```
 
-Leave Google OAuth variables unset for launch. Email/password auth is the only enabled provider.
+To enable Google OAuth, create a Google OAuth 2.0 Web application and add this authorized redirect URI:
+
+```text
+https://your-vercel-project.vercel.app/api/auth/callback/google
+```
+
+Then set both `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in the same Vercel environment. Google users must have a Google-verified email address; their educator account is created automatically on first sign-in. Keep both variables unset to hide Google sign-in.
 
 4. Apply schema and seed the production branch:
 
