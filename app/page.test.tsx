@@ -65,6 +65,11 @@ describe("Home", () => {
   it("shows the exact session steps, group-settings note, and public footer links", () => {
     render(<Home />);
 
+    expect(screen.getByText("Prepare")).toBeInTheDocument();
+    expect(screen.getByText("Open")).toBeInTheDocument();
+    expect(screen.getByText("Complete")).toBeInTheDocument();
+    expect(screen.getByText("Review")).toBeInTheDocument();
+
     expect(screen.getByText("An educator creates a roster using the labels their group already recognizes.")).toBeInTheDocument();
     expect(screen.getByText("The educator opens a level and gives each student a short, single-use code.")).toBeInTheDocument();
     expect(screen.getByText("Students enter their codes and complete the timed literacy assessment.")).toBeInTheDocument();
