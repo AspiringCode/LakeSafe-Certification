@@ -4,7 +4,34 @@ import type { NextAuthConfig } from "next-auth";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
+import {
+  findOrCreateGoogleUser,
+  type GoogleUserStore,
+} from "./google";
 import { verifyPassword } from "./password";
+
+const googleUserStore: GoogleUserStore = {
+  async findByEmail(email) {
+    const [user] = await db
+      .select({ id: users.id, email: users.email, name: users.name })
+      .from(users)
+      .where(eq(users.email, email));
+    return user ?? null;
+  },
+  async createTeacher({ email, name }) {
+    const [created] = await db
+      .insert(users)
+      .values({ email, name, role: "teacher" })
+      .onConflictDoNothing({ target: users.email })
+      .returning({ id: users.id, email: users.email, name: users.name });
+
+    if (created) return created;
+
+    const existing = await this.findByEmail(email);
+    if (!existing) throw new Error("Could not provision Google educator account");
+    return existing;
+  },
+};
 
 const providers: NextAuthConfig["providers"] = [
   Credentials({
@@ -39,6 +66,17 @@ export const authConfig: NextAuthConfig = {
   trustHost: true,
   providers,
   callbacks: {
+    signIn: async ({ user, account, profile }) => {
+      if (account?.provider !== "google") return true;
+
+      const educator = await findOrCreateGoogleUser(profile, googleUserStore);
+      if (!educator) return false;
+
+      user.id = educator.id;
+      user.email = educator.email;
+      user.name = educator.name;
+      return true;
+    },
     session: ({ session, token }) => {
       if (session.user && token.sub) {
         session.user.id = token.sub;

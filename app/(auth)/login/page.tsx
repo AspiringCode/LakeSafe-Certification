@@ -1,68 +1,9 @@
-"use client";
-
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { Button } from "@/ui/Button";
-import { Card } from "@/ui/Card";
-import { Field } from "@/ui/Field";
-import { Input } from "@/ui/Input";
+import { LoginForm } from "@/components/auth/LoginForm";
 
 export default function Login() {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "");
-    const password = String(formData.get("password") ?? "");
-    setError("");
-    setLoading(true);
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-    setLoading(false);
-    if (result?.error) {
-      setError("We could not sign you in. Check your email and password.");
-      return;
-    }
-    router.push("/dashboard");
-  }
-
-  return (
-    <main className="min-h-screen bg-surface-base px-5 py-10 text-ink">
-      <form className="mx-auto max-w-md" onSubmit={submit}>
-        <Card tone="raised" className="space-y-5 p-6 md:p-8">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Educator access</p>
-            <h1 className="mt-3 font-display text-3xl font-semibold">Sign in</h1>
-            <p className="mt-2 text-sm leading-6 text-ink-soft">
-              Manage rosters, open or close sessions, and review water-safety literacy results.
-            </p>
-          </div>
-          {error ? (
-            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <Field label="Email" htmlFor="email">
-            <Input id="email" type="email" name="email" autoComplete="email" required />
-          </Field>
-          <Field label="Password" htmlFor="password">
-            <Input id="password" type="password" name="password" autoComplete="current-password" required />
-          </Field>
-          <Button type="submit" className="w-full" loading={loading}>
-            Sign in
-          </Button>
-          <a className="block text-sm font-semibold text-brand-800 underline underline-offset-4" href="/register">
-            Create an educator account
-          </a>
-        </Card>
-      </form>
-    </main>
+  const googleEnabled = Boolean(
+    process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
   );
+
+  return <LoginForm googleEnabled={googleEnabled} />;
 }
