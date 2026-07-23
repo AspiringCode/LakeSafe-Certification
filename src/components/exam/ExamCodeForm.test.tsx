@@ -71,6 +71,24 @@ describe("ExamCodeForm", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
   });
 
+  it("exposes a busy submit action while starting an attempt", () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      () => new Promise<Response>(() => {}),
+    );
+
+    render(<ExamCodeForm />);
+    fireEvent.change(screen.getByLabelText("Exam code"), {
+      target: { value: "ABC234" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+  });
+
   it("normalizes the code, stores the attempt, and opens the exam", async () => {
     const payload = {
       attemptId: "attempt-7",

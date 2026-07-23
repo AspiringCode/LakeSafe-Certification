@@ -47,6 +47,7 @@ export function Button({
         loading && "cursor-wait",
         className,
       )}
+      aria-busy={loading}
       disabled={disabled || loading}
       {...props}
     >

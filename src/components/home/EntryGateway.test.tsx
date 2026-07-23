@@ -45,13 +45,29 @@ describe("EntryGateway", () => {
     expect(educatorRegion).toHaveClass("md:min-h-[42rem]");
 
     expect(
-      within(studentRegion).getByRole("heading", { name: "Enter your exam code" }),
+      within(studentRegion).getByRole("heading", { level: 2, name: "Students" }),
+    ).toBeInTheDocument();
+    expect(
+      within(studentRegion).getByRole("heading", {
+        level: 3,
+        name: "Enter your exam code",
+      }),
     ).toBeInTheDocument();
     expect(
       within(studentRegion).getByRole("form", { name: "Enter exam code" }),
     ).toBeInTheDocument();
     expect(
       within(studentRegion).getByRole("button", { name: "Continue" }),
+    ).toBeInTheDocument();
+
+    expect(
+      within(educatorRegion).getByRole("heading", { level: 2, name: "Educators" }),
+    ).toBeInTheDocument();
+    expect(
+      within(educatorRegion).getByRole("heading", {
+        level: 3,
+        name: "Manage a testing session",
+      }),
     ).toBeInTheDocument();
 
     const signInLink = within(educatorRegion).getByRole("link", { name: "Sign in" });

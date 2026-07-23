@@ -19,18 +19,18 @@ export function EntryGateway() {
         className="flex flex-col justify-center bg-brand-900 px-6 py-8 text-brand-50 md:min-h-[42rem] md:px-10"
       >
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-          <p
+          <h2
             id="entry-gateway-students-label"
             className="text-sm font-semibold uppercase tracking-[0.08em] text-brand-100"
           >
             Students
-          </p>
+          </h2>
           <div className="space-y-2">
-            <h2
+            <h3
               className="font-display text-3xl font-semibold text-ink-inverse"
             >
               Enter your exam code
-            </h2>
+            </h3>
             <p className="max-w-md text-base leading-7 text-brand-100">
               Use the code given to you by your educator.
             </p>
@@ -59,18 +59,18 @@ export function EntryGateway() {
         className="order-2 flex flex-col justify-center bg-surface-raised px-6 py-8 md:order-none md:min-h-[42rem] md:px-10"
       >
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-          <p
+          <h2
             id="entry-gateway-educators-label"
             className="text-sm font-semibold uppercase tracking-[0.08em] text-ink-soft"
           >
             Educators
-          </p>
+          </h2>
           <div className="space-y-2">
-            <h2
+            <h3
               className="font-display text-3xl font-semibold text-ink"
             >
               Manage a testing session
-            </h2>
+            </h3>
             <p className="max-w-md text-base leading-7 text-ink-soft">
               Create rosters, open sessions, and review results.
             </p>

@@ -86,7 +86,13 @@ AUTH_SECRET=replace-with-a-new-production-only-secret
 NEXT_PUBLIC_BASE_URL=https://certify.lakesafeinitiative.org
 ```
 
-To enable Google OAuth, create a Google OAuth 2.0 Web application and add this authorized redirect URI:
+To enable Google OAuth, create a Google OAuth 2.0 Web application and add this production authorized redirect URI:
+
+```text
+https://certify.lakesafeinitiative.org/api/auth/callback/google
+```
+
+When Google sign-in is also intended on the Vercel deployment host or preview deployments, add that deployment's callback URI as an additional authorized redirect URI:
 
 ```text
 https://your-vercel-project.vercel.app/api/auth/callback/google
