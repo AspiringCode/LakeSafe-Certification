@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "./classes";
 
-type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
+type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "accent";
 type ButtonSize = "sm" | "md" | "lg";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -17,6 +17,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: "border border-brand-200 bg-surface-raised text-brand-900 shadow-low hover:bg-brand-50",
   quiet: "text-brand-800 hover:bg-brand-50 active:bg-brand-100",
   danger: "bg-safety-red text-ink-inverse shadow-low hover:bg-red-800 active:bg-red-900",
+  accent: "bg-accent-300 text-brand-950 shadow-low hover:bg-accent-200 active:bg-accent-400",
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -39,7 +40,7 @@ export function Button({
   return (
     <button
       className={cx(
-        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50",
         "focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-300",
         variants[variant],
         sizes[size],
