@@ -36,6 +36,7 @@ export function WindowStatus({ state, levelSlug = "open-water" }: WindowStatusPr
         setStarting(false);
         return;
       }
+      sessionStorage.setItem(`lakesafe-attempt:${data.attemptId}`, JSON.stringify(data));
       router.push(`/exam/${data.attemptId}`);
     } catch {
       setError("Unable to start the exam right now.");
