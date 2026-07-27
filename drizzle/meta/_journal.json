@@ -15,6 +15,13 @@
       "when": 1782852591600,
       "tag": "0001_cultured_human_fly",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785183803727,
+      "tag": "0002_certain_thunderbolt",
+      "breakpoints": true
     }
   ]
 }

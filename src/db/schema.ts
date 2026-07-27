@@ -8,9 +8,11 @@ import {
   jsonb,
   real,
   pgEnum,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const userRole = pgEnum("user_role", ["teacher", "admin"]);
+export const userRole = pgEnum("user_role", ["teacher", "admin", "student"]);
+export const windowStatus = pgEnum("window_status", ["scheduled", "open", "closed"]);
 export const questionType = pgEnum("question_type", [
   "mc",
   "scenario",
@@ -31,6 +33,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   role: userRole("role").notNull().default("teacher"),
   orgName: text("org_name"),
+  ageConfirmedAt: timestamp("age_confirmed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -62,6 +65,7 @@ export const questions = pgTable("questions", {
   topicId: uuid("topic_id")
     .notNull()
     .references(() => topics.id),
+  questionSetId: uuid("question_set_id").references(() => questionSets.id),
   externalKey: text("external_key").notNull().unique(),
   type: questionType("type").notNull(),
   prompt: text("prompt").notNull(),
@@ -70,6 +74,28 @@ export const questions = pgTable("questions", {
   correct: jsonb("correct").notNull(),
   sourceCitation: text("source_citation").notNull(),
   active: boolean("active").notNull().default(true),
+});
+
+export const questionSets = pgTable("question_sets", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  levelId: uuid("level_id")
+    .notNull()
+    .references(() => levels.id),
+  label: text("label").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const testingWindows = pgTable("testing_windows", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  levelId: uuid("level_id")
+    .notNull()
+    .references(() => levels.id),
+  questionSetId: uuid("question_set_id").references(() => questionSets.id),
+  name: text("name").notNull(),
+  opensAt: timestamp("opens_at").notNull(),
+  closesAt: timestamp("closes_at").notNull(),
+  status: windowStatus("status").notNull().default("scheduled"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const rosters = pgTable("rosters", {
@@ -113,27 +139,37 @@ export const sessionCodes = pgTable("session_codes", {
   used: boolean("used").notNull().default(false),
 });
 
-export const attempts = pgTable("attempts", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  sessionId: uuid("session_id")
-    .notNull()
-    .references(() => examSessions.id),
-  rosterMemberId: uuid("roster_member_id")
-    .notNull()
-    .references(() => rosterMembers.id),
-  levelId: uuid("level_id")
-    .notNull()
-    .references(() => levels.id),
-  status: attemptStatus("status").notNull().default("in_progress"),
-  startedAt: timestamp("started_at").notNull().defaultNow(),
-  expiresAt: timestamp("expires_at").notNull(),
-  submittedAt: timestamp("submitted_at"),
-  questionOrder: jsonb("question_order").notNull(),
-  responses: jsonb("responses").notNull().default({}),
-  rawScore: integer("raw_score"),
-  topicBreakdown: jsonb("topic_breakdown"),
-  passed: boolean("passed"),
-});
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionId: uuid("session_id").references(() => examSessions.id),
+    rosterMemberId: uuid("roster_member_id").references(
+      () => rosterMembers.id
+    ),
+    levelId: uuid("level_id")
+      .notNull()
+      .references(() => levels.id),
+    windowId: uuid("window_id").references(() => testingWindows.id),
+    userId: uuid("user_id").references(() => users.id),
+    band: integer("band"),
+    status: attemptStatus("status").notNull().default("in_progress"),
+    startedAt: timestamp("started_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+    submittedAt: timestamp("submitted_at"),
+    questionOrder: jsonb("question_order").notNull(),
+    responses: jsonb("responses").notNull().default({}),
+    rawScore: integer("raw_score"),
+    topicBreakdown: jsonb("topic_breakdown"),
+    passed: boolean("passed"),
+  },
+  (t) => ({
+    oneAttemptPerWindow: uniqueIndex("attempts_window_user_unique").on(
+      t.windowId,
+      t.userId
+    ),
+  })
+);
 
 export const certificates = pgTable("certificates", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -145,6 +181,8 @@ export const certificates = pgTable("certificates", {
   nameOnCert: text("name_on_cert").notNull(),
   levelSlug: text("level_slug").notNull(),
   levelName: text("level_name").notNull(),
+  band: integer("band"),
+  bandLabel: text("band_label"),
   issuedAt: timestamp("issued_at").notNull().defaultNow(),
 });
 
