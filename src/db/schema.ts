@@ -46,6 +46,8 @@ export const levels = pgTable("levels", {
   timeLimitMinutes: integer("time_limit_minutes").notNull(),
   passPct: real("pass_pct").notNull(),
   poolMultiplier: real("pool_multiplier").notNull().default(3),
+  windowed: boolean("windowed").notNull().default(false),
+  topicWeights: jsonb("topic_weights"),
   active: boolean("active").notNull().default(true),
 });
 

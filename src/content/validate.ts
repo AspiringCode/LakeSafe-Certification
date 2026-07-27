@@ -42,5 +42,32 @@ export function validateLevelSeed(
     }
   }
 
+  if (seed.windowed) {
+    if (!seed.topicWeights) {
+      errors.push(`Level ${seed.slug}: windowed levels require topicWeights`);
+    } else {
+      const total = Object.values(seed.topicWeights).reduce((a, b) => a + b, 0);
+      if (total !== seed.numQuestions) {
+        errors.push(
+          `Level ${seed.slug}: topicWeights sum to ${total} but numQuestions is ${seed.numQuestions}`,
+        );
+      }
+      const counts = new Map<string, number>();
+      for (const q of seed.questions) counts.set(q.topic, (counts.get(q.topic) ?? 0) + 1);
+      for (const [topic, weight] of Object.entries(seed.topicWeights)) {
+        if (!topicSet.has(topic)) {
+          errors.push(`Level ${seed.slug}: topicWeights references undeclared topic "${topic}"`);
+          continue;
+        }
+        const have = counts.get(topic) ?? 0;
+        if (have < weight) {
+          errors.push(
+            `Level ${seed.slug}: topic "${topic}" needs at least ${weight} questions, has ${have}`,
+          );
+        }
+      }
+    }
+  }
+
   return errors;
 }

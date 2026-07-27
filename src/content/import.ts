@@ -37,6 +37,8 @@ export async function importAllLevels(): Promise<void> {
         timeLimitMinutes: seed.timeLimitMinutes,
         passPct: seed.passPct,
         poolMultiplier: seed.poolMultiplier,
+        windowed: seed.windowed ?? false,
+        topicWeights: seed.topicWeights ?? null,
         active: true,
       })
       .onConflictDoUpdate({
@@ -48,6 +50,8 @@ export async function importAllLevels(): Promise<void> {
           timeLimitMinutes: seed.timeLimitMinutes,
           passPct: seed.passPct,
           poolMultiplier: seed.poolMultiplier,
+          windowed: seed.windowed ?? false,
+          topicWeights: seed.topicWeights ?? null,
           active: true,
         },
       })

@@ -86,6 +86,8 @@ export const LevelSeedSchema = z.object({
   timeLimitMinutes: z.number().int().positive(),
   passPct: z.number().min(0).max(1),
   poolMultiplier: z.number().min(1).default(3),
+  windowed: z.boolean().default(false),
+  topicWeights: z.record(z.string(), z.number().int().positive()).optional(),
   topics: z.array(z.string().min(1)).min(1),
   questions: z.array(QuestionSeedSchema).min(1),
 });
