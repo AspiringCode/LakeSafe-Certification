@@ -135,11 +135,19 @@ export default async function AdminWindowsPage({
                   required
                   className="min-h-11 w-full rounded-md border border-brand-200 bg-surface-raised px-3 text-sm text-ink shadow-low"
                 >
-                  {questionSets.map((qs) => (
-                    <option key={qs.id} value={qs.id}>
-                      {qs.label}
-                    </option>
-                  ))}
+                  {levels.map((level) => {
+                    const setsForLevel = questionSets.filter((qs) => qs.levelId === level.id);
+                    if (!setsForLevel.length) return null;
+                    return (
+                      <optgroup key={level.id} label={level.name}>
+                        {setsForLevel.map((qs) => (
+                          <option key={qs.id} value={qs.id}>
+                            {qs.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
                 </select>
               ) : (
                 <p className="rounded-md border border-dashed border-brand-200 bg-surface-muted px-3 py-2.5 text-sm text-ink-soft">

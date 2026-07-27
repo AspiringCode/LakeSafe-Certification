@@ -90,6 +90,14 @@ export async function createWindow(session: AdminSession, input: WindowInput) {
     throw new Error(validated.error);
   }
 
+  const [questionSet] = await db
+    .select()
+    .from(questionSets)
+    .where(eq(questionSets.id, validated.value.questionSetId));
+  if (!questionSet || questionSet.levelId !== validated.value.levelId) {
+    throw new Error("The selected question set does not belong to the selected level");
+  }
+
   const [row] = await db
     .insert(testingWindows)
     .values({
