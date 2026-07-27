@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
+import { db } from "@/db/client";
+import { users } from "@/db/schema";
 import { FeedbackLink } from "@/components/FeedbackLink";
 import { getTeacherOverview } from "@/server/dashboard";
 import { startSession } from "@/server/sessions";
@@ -23,6 +26,10 @@ async function startSessionAction(formData: FormData) {
 export default async function DashboardPage() {
   const session = await auth();
   if (!session) redirect("/login");
+
+  const [user] = await db.select().from(users).where(eq(users.id, session.user.id));
+  if (user?.role === "student") redirect("/student");
+
   const overview = await getTeacherOverview(session.user.id);
 
   return (

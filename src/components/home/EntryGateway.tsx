@@ -7,6 +7,9 @@ const actionClassName =
 const secondaryActionClassName =
   "inline-flex min-h-11 items-center justify-center self-center rounded-md px-3 text-sm font-semibold text-brand-900 underline underline-offset-4 transition-[color,transform] duration-200 ease-out hover:text-brand-700 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-300 active:translate-y-px";
 
+const secondaryActionDarkClassName =
+  "inline-flex min-h-11 items-center justify-center self-center rounded-md px-3 text-sm font-semibold text-brand-50 underline underline-offset-4 transition-[color,transform] duration-200 ease-out hover:text-brand-100 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-300 active:translate-y-px";
+
 export function EntryGateway() {
   return (
     <section
@@ -36,6 +39,17 @@ export function EntryGateway() {
             </p>
           </div>
           <ExamCodeForm submitLabel="Continue" tone="dark" />
+          <div className="flex items-center gap-3 text-xs font-medium uppercase text-brand-100" aria-hidden="true">
+            <span className="h-px flex-1 bg-brand-700" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-brand-700" />
+          </div>
+          <p className="text-sm leading-6 text-brand-100">
+            Registering for Level 3 Open Water certification?
+          </p>
+          <a className={secondaryActionDarkClassName} href="/student-register">
+            Create your student account
+          </a>
         </div>
       </section>
 

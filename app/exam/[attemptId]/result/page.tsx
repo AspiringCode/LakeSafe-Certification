@@ -113,7 +113,7 @@ export default async function ResultPage({
                     <li key={topic} className="rounded-md bg-surface-raised p-4 shadow-low">
                       <a
                         className="font-semibold text-brand-800 underline underline-offset-4"
-                        href={`/resources#${topicSlug(topic)}`}
+                        href={`/resources#${topicSlug(topicDisplayLabel(topic))}`}
                       >
                         {topicDisplayLabel(topic)}
                       </a>
@@ -127,8 +127,8 @@ export default async function ResultPage({
               )}
               <p className="mt-5 text-sm leading-6 text-ink-soft">
                 {nextWindowOpensAt
-                  ? `The next testing window opens ${nextWindowOpensAt.toISOString().slice(0, 10)}. Ask your educator for a fresh access code once it opens.`
-                  : "No future testing window is scheduled yet. Ask your educator when the next window will open."}
+                  ? `The next testing window opens ${nextWindowOpensAt.toISOString().slice(0, 10)}. Sign back in and start a new attempt once the next window opens.`
+                  : "No future testing window is scheduled yet. Sign back in to check for the next scheduled window."}
               </p>
             </Card>
           )}

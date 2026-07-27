@@ -60,6 +60,11 @@ describe("EntryGateway", () => {
       within(studentRegion).getByRole("button", { name: "Continue" }),
     ).toBeInTheDocument();
 
+    const studentRegisterLink = within(studentRegion).getByRole("link", {
+      name: "Create your student account",
+    });
+    expect(studentRegisterLink).toHaveAttribute("href", "/student-register");
+
     expect(
       within(educatorRegion).getByRole("heading", { level: 2, name: "Educators" }),
     ).toBeInTheDocument();
