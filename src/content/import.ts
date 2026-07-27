@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { levels, topics, questions } from "@/db/schema";
+import { levels, topics, questions, questionSets } from "@/db/schema";
 import { LevelSeedSchema } from "./types";
 import { validateLevelSeed } from "./validate";
 
@@ -66,10 +66,28 @@ export async function importAllLevels(): Promise<void> {
       .returning();
     const topicId = new Map(topicRows.map((t) => [t.name, t.id]));
 
+    let questionSetId: string | null = null;
+    if (seed.windowed) {
+      const [existingSet] = await db
+        .select()
+        .from(questionSets)
+        .where(eq(questionSets.levelId, lvl.id));
+      if (existingSet) {
+        questionSetId = existingSet.id;
+      } else {
+        const [newSet] = await db
+          .insert(questionSets)
+          .values({ levelId: lvl.id, label: `${seed.name} - imported pool` })
+          .returning();
+        questionSetId = newSet.id;
+      }
+    }
+
     await db.insert(questions).values(
       seed.questions.map((q) => ({
         levelId: lvl.id,
         topicId: topicId.get(q.topic)!,
+        questionSetId,
         externalKey: q.externalKey,
         type: q.type,
         prompt: q.prompt,
