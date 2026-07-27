@@ -20,6 +20,8 @@ export async function GET(
     publicId: cert.publicId,
     issuedAt: cert.issuedAt,
     verifyUrl: `${baseUrl}/verify/${cert.publicId}`,
+    band: cert.band ?? undefined,
+    bandLabel: cert.bandLabel ?? undefined,
   });
 
   return new Response(bytes as BodyInit, {

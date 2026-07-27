@@ -1,4 +1,10 @@
-import { getAttemptResult, topicSlug } from "@/server/results";
+import { certifies } from "@/engine/bands";
+import type { Band } from "@/engine/bands";
+import {
+  getAttemptResult,
+  getNextWindowOpenDateForAttempt,
+  topicSlug,
+} from "@/server/results";
 import { FeedbackLink } from "@/components/FeedbackLink";
 import { Badge } from "@/ui/Badge";
 import { Card } from "@/ui/Card";
@@ -28,6 +34,108 @@ export default async function ResultPage({
   const weakTopics = Object.entries(result.topicBreakdown).filter(
     ([, row]) => row.correct < row.total,
   );
+
+  if (result.band !== null) {
+    const certified = certifies(result.band as Band);
+    const pct = result.total > 0 ? Math.round((result.rawScore / result.total) * 100) : 0;
+    const nextWindowOpensAt = certified
+      ? null
+      : await getNextWindowOpenDateForAttempt(attemptId);
+
+    return (
+      <main className="min-h-screen bg-surface-base p-4 text-ink sm:p-6">
+        <section className="mx-auto max-w-5xl space-y-6">
+          <Card tone="plain" className={certified ? "space-y-4 border-green-200 bg-green-50" : "space-y-4"}>
+            <PageHeader
+              eyebrow="Exam result"
+              title={`Band ${result.band} — ${result.bandLabel}`}
+              description={
+                certified
+                  ? "Your certificate record is ready. Verification confirms that a record exists under the typed name."
+                  : "This band does not yet meet the certifying threshold. Review the topic gaps below and watch for the next testing window."
+              }
+              actions={<Badge tone={certified ? "success" : "warning"}>{pct}%</Badge>}
+            />
+          </Card>
+
+          <Card tone="plain" className="space-y-4">
+            <h2 className="font-display text-2xl font-semibold">Topic breakdown</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-brand-100 text-ink-soft">
+                    <th className="py-3 pr-4 font-semibold">Topic</th>
+                    <th className="py-3 text-right font-semibold">Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(result.topicBreakdown).map(([topic, row]) => (
+                    <tr key={topic} className="border-b border-brand-100">
+                      <td className="py-3 pr-4">{topic}</td>
+                      <td className="py-3 text-right font-semibold">
+                        {row.correct}/{row.total}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {result.band !== null && result.publicId ? (
+            <Card tone="plain">
+              <h2 className="font-display text-2xl font-semibold">Certificate ready</h2>
+              <p className="mt-2 text-sm leading-6 text-ink-soft">
+                Keep the record ID with your certificate. The verification page confirms the certificate record only.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a
+                  className="inline-flex min-h-11 items-center rounded-md bg-brand-800 px-4 font-semibold text-ink-inverse shadow-low hover:bg-brand-700"
+                  href={`/api/certificates/${result.publicId}/pdf`}
+                >
+                  Download certificate
+                </a>
+                <a
+                  className="inline-flex min-h-11 items-center rounded-md border border-brand-200 bg-surface-raised px-4 font-semibold text-brand-900 shadow-low hover:bg-brand-50"
+                  href={`/verify/${result.publicId}`}
+                >
+                  Verify record
+                </a>
+              </div>
+            </Card>
+          ) : (
+            <Card tone="muted">
+              <h2 className="font-display text-2xl font-semibold">Study topics</h2>
+              {weakTopics.length ? (
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {weakTopics.map(([topic]) => (
+                    <li key={topic} className="rounded-md bg-surface-raised p-4 shadow-low">
+                      <a
+                        className="font-semibold text-brand-800 underline underline-offset-4"
+                        href={`/resources#${topicSlug(topic)}`}
+                      >
+                        {topic}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm leading-6 text-ink-soft">
+                  Review the study guide below to close the remaining gaps.
+                </p>
+              )}
+              <p className="mt-5 text-sm leading-6 text-ink-soft">
+                {nextWindowOpensAt
+                  ? `The next testing window opens ${nextWindowOpensAt.toISOString().slice(0, 10)}. Ask your educator for a fresh access code once it opens.`
+                  : "No future testing window is scheduled yet. Ask your educator when the next window will open."}
+              </p>
+            </Card>
+          )}
+          <FeedbackLink context={`/exam/${attemptId}/result`} />
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-surface-base p-4 text-ink sm:p-6">

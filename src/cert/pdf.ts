@@ -6,6 +6,8 @@ export type CertInput = {
   publicId: string;
   issuedAt: Date;
   verifyUrl: string;
+  band?: number;
+  bandLabel?: string;
 };
 
 export async function renderCertificatePdf(
@@ -58,7 +60,11 @@ export async function renderCertificatePdf(
 
   center("Certificate of Water-Safety Literacy", 486, 27, bold, lakeDark);
   center("This record confirms completion of", 444, 12, font, lake);
-  center(input.levelName, 416, 17, bold, ink);
+  const levelLine =
+    input.band !== undefined && input.bandLabel !== undefined
+      ? `Certified: ${input.levelName} — ${input.bandLabel}`
+      : input.levelName;
+  center(levelLine, 416, 17, bold, ink);
   center("by", 375, 11, font, lake);
   center(input.name, 337, 36, bold, ink);
 

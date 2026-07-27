@@ -22,7 +22,11 @@ export default async function PublicCertificatePage({
           <p>
             A certificate record exists for{" "}
             <strong>{cert.nameOnCert}</strong>, {cert.levelName}, issued{" "}
-            {cert.issuedAt.toISOString().slice(0, 10)}. This confirms a record
+            {cert.issuedAt.toISOString().slice(0, 10)}
+            {cert.band != null && cert.bandLabel
+              ? `, Band ${cert.band} — ${cert.bandLabel}`
+              : ""}
+            . This confirms a record
             exists under the name entered at the exam; it does not verify the
             identity of any individual.
           </p>
@@ -35,6 +39,8 @@ export default async function PublicCertificatePage({
               nameOnCert: cert.nameOnCert,
               levelName: cert.levelName,
               issuedAt: cert.issuedAt,
+              band: cert.band,
+              bandLabel: cert.bandLabel,
             })}
           </p>
         ) : null}

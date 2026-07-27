@@ -26,7 +26,25 @@ describe("results helpers", () => {
       total: 3,
       topicBreakdown: { Signage: { correct: 1, total: 1 } },
       publicId: "LS-7K9F-2M4Q",
+      band: null,
+      bandLabel: null,
     });
     expect(JSON.stringify(payload)).not.toContain("correctAnswers");
+  });
+
+  it("includes the band and label for windowed attempts", () => {
+    const payload = toResultPayload(
+      {
+        passed: null,
+        rawScore: 18,
+        questionOrder: Array.from({ length: 20 }, (_, i) => `q${i}`),
+        topicBreakdown: { Currents: { correct: 9, total: 10 } },
+        band: 5,
+      },
+      "LS-7K9F-2M4Q",
+    );
+
+    expect(payload.band).toBe(5);
+    expect(payload.bandLabel).toBe("Distinguished");
   });
 });
