@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/ui/Badge";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
@@ -16,6 +17,7 @@ type WindowStatusProps = {
 };
 
 export function WindowStatus({ state, levelSlug = "open-water" }: WindowStatusProps) {
+  const router = useRouter();
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export function WindowStatus({ state, levelSlug = "open-water" }: WindowStatusPr
         setStarting(false);
         return;
       }
-      window.location.href = `/exam/${data.attemptId}`;
+      router.push(`/exam/${data.attemptId}`);
     } catch {
       setError("Unable to start the exam right now.");
       setStarting(false);

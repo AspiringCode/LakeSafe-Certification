@@ -28,11 +28,7 @@ export default async function StudentHomePage() {
           description="Certification for the Open Water testing tier runs during scheduled testing windows. Study the resources below and start your exam when a window is open."
         />
 
-        {home.levelSlug ? (
-          <WindowStatus state={home.windowState} levelSlug={home.levelSlug} />
-        ) : (
-          <WindowStatus state={home.windowState} />
-        )}
+        <WindowStatus state={home.windowState} levelSlug={home.levelSlug ?? undefined} />
 
         <Card tone="muted">
           <h2 className="font-display text-xl font-semibold">Study material</h2>
