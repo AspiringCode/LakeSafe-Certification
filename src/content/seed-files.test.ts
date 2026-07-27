@@ -9,8 +9,8 @@ describe("committed seed files", () => {
   const dir = path.join(process.cwd(), "content", "levels");
   const files = readdirSync(dir).filter((x) => x.endsWith(".yaml"));
 
-  it("includes Level 1 and Level 2 seeds", () => {
-    expect(files.sort()).toEqual(["level-1.yaml", "level-2.yaml"]);
+  it("includes Level 1, Level 2, and Level 3 seeds", () => {
+    expect(files.sort()).toEqual(["level-1.yaml", "level-2.yaml", "level-3.yaml"]);
   });
 
   for (const f of files) {
