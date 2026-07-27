@@ -20,6 +20,7 @@ const baseLevel = (overrides: Partial<LevelSeed> = {}): LevelSeed => ({
   timeLimitMinutes: 15,
   passPct: 0.8,
   poolMultiplier: 3,
+  windowed: false,
   topics: ["Life jackets"],
   questions: [q("Q1"), q("Q2"), q("Q3"), q("Q4"), q("Q5"), q("Q6")],
   ...overrides,
