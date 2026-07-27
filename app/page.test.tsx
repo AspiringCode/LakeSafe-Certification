@@ -77,7 +77,7 @@ describe("Home", () => {
 
     expect(
       screen.getByText(
-        "Only adults create accounts. Students enter with session codes, and rosters use educator-assigned labels rather than child-owned profiles. Certificate verification confirms that a LakeSafe record exists; it does not verify identity.",
+        "For classroom and group settings, only adults create accounts. Students enter with session codes, and rosters use educator-assigned labels rather than child-owned profiles. Certificate verification confirms that a LakeSafe record exists; it does not verify identity.",
       ),
     ).toBeInTheDocument();
 

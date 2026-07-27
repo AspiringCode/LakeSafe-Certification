@@ -94,9 +94,10 @@ export default function Home() {
               Designed for group settings
             </h2>
             <p className="mt-4 leading-7 text-brand-900">
-              Only adults create accounts. Students enter with session codes, and
-              rosters use educator-assigned labels rather than child-owned
-              profiles. Certificate verification confirms that a LakeSafe record
+              For classroom and group settings, only adults create accounts.
+              Students enter with session codes, and rosters use
+              educator-assigned labels rather than child-owned profiles.
+              Certificate verification confirms that a LakeSafe record
               exists; it does not verify identity.
             </p>
           </section>
