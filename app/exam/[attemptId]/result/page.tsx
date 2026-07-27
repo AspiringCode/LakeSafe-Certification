@@ -5,6 +5,7 @@ import {
   getNextWindowOpenDateForAttempt,
   topicSlug,
 } from "@/server/results";
+import { topicDisplayLabel } from "@/content/topic-labels";
 import { FeedbackLink } from "@/components/FeedbackLink";
 import { Badge } from "@/ui/Badge";
 import { Card } from "@/ui/Card";
@@ -71,7 +72,7 @@ export default async function ResultPage({
                 <tbody>
                   {Object.entries(result.topicBreakdown).map(([topic, row]) => (
                     <tr key={topic} className="border-b border-brand-100">
-                      <td className="py-3 pr-4">{topic}</td>
+                      <td className="py-3 pr-4">{topicDisplayLabel(topic)}</td>
                       <td className="py-3 text-right font-semibold">
                         {row.correct}/{row.total}
                       </td>
@@ -114,7 +115,7 @@ export default async function ResultPage({
                         className="font-semibold text-brand-800 underline underline-offset-4"
                         href={`/resources#${topicSlug(topic)}`}
                       >
-                        {topic}
+                        {topicDisplayLabel(topic)}
                       </a>
                     </li>
                   ))}
