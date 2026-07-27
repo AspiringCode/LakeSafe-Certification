@@ -11,10 +11,12 @@ import {
   rosterMembers,
   sessionCodes,
   topics,
+  users,
 } from "@/db/schema";
 import { selectQuestions } from "@/engine/select";
 import { didPass, scoreAttempt, type ScorableQuestion } from "@/engine/score";
 import { computeExpiry, effectiveSubmitTime } from "@/engine/timer";
+import { finalizeWindowedScoring } from "./window-attempts";
 
 export type ClientQuestion = {
   id: string;
@@ -246,6 +248,57 @@ export async function submitAttempt(
     };
   });
 
+  if (attempt.windowId) {
+    const result = finalizeWindowedScoring(
+      {
+        responses: attempt.responses as Record<string, Response>,
+        expiresAt: attempt.expiresAt,
+        submittedAt: attempt.submittedAt,
+      },
+      qs,
+      { passPct: level.passPct, name: level.name, slug: level.slug },
+      now,
+    );
+
+    await db
+      .update(attempts)
+      .set({
+        status: "submitted",
+        submittedAt: now,
+        rawScore: result.rawScore,
+        topicBreakdown: result.topicBreakdown,
+        band: result.band,
+        passed: result.certified,
+      })
+      .where(eq(attempts.id, attemptId));
+
+    let publicId: string | null = null;
+    if (result.certified) {
+      if (!attempt.userId) throw new Error("Windowed attempt missing user");
+      const [user] = await db.select().from(users).where(eq(users.id, attempt.userId));
+      if (!user) throw new Error("User not found");
+      publicId = generatePublicId();
+      await db.insert(certificates).values({
+        attemptId,
+        publicId,
+        nameOnCert: user.name,
+        levelSlug: level.slug,
+        levelName: level.name,
+        band: result.band,
+        bandLabel: result.bandLabel,
+      });
+    }
+
+    return {
+      rawScore: result.rawScore,
+      total: result.total,
+      topicBreakdown: result.topicBreakdown,
+      passed: result.certified,
+      autoSubmitted: result.autoSubmitted,
+      publicId,
+    };
+  }
+
   const result = finalizeScoring(
     {
       responses: attempt.responses as Record<string, Response>,
@@ -270,6 +323,7 @@ export async function submitAttempt(
 
   let publicId: string | null = null;
   if (result.passed) {
+    if (!attempt.rosterMemberId) throw new Error("Roster member not found");
     const [member] = await db
       .select()
       .from(rosterMembers)
