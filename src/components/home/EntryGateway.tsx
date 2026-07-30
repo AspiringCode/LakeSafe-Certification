@@ -50,6 +50,9 @@ export function EntryGateway() {
           <a className={secondaryActionDarkClassName} href="/student-register">
             Create your student account
           </a>
+          <a className={secondaryActionDarkClassName} href="/login">
+            Already have a student account? Sign in
+          </a>
         </div>
       </section>
 

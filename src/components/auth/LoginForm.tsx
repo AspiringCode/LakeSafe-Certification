@@ -41,10 +41,11 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
       <form className="mx-auto max-w-md" onSubmit={submit}>
         <Card tone="raised" className="space-y-5 p-6 md:p-8">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Educator access</p>
+            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Account sign in</p>
             <h1 className="mt-3 font-display text-3xl font-semibold">Sign in</h1>
             <p className="mt-2 text-sm leading-6 text-ink-soft">
-              Manage rosters, open or close sessions, and review water-safety literacy results.
+              For educators managing rosters and sessions, and for students with a Level 3
+              Open Water certification account.
             </p>
           </div>
           {error ? (
@@ -73,6 +74,9 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
           </Button>
           <a className="block text-sm font-semibold text-brand-800 underline underline-offset-4" href="/register">
             Create an educator account
+          </a>
+          <a className="block text-sm font-semibold text-brand-800 underline underline-offset-4" href="/student-register">
+            Create a student account
           </a>
         </Card>
       </form>
