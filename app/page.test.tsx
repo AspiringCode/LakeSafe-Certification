@@ -11,14 +11,12 @@ vi.mock("next/image", () => ({
   default: ({
     alt,
     className,
-    fill,
     priority,
     sizes,
     src,
   }: {
     alt: string;
     className?: string;
-    fill?: boolean;
     priority?: boolean;
     sizes?: string;
     src: string;
@@ -26,7 +24,6 @@ vi.mock("next/image", () => ({
     <img
       alt={alt}
       className={className}
-      data-fill={fill ? "true" : undefined}
       data-priority={priority ? "true" : undefined}
       data-sizes={sizes}
       src={src}
@@ -35,59 +32,105 @@ vi.mock("next/image", () => ({
 }));
 
 describe("Home", () => {
-  it("replaces the marketing hero with the entry gateway and keeps the public study headings below it", () => {
+  it("introduces the certification program with official LakeSafe imagery", () => {
     render(<Home />);
 
     const navigation = screen.getByRole("navigation", { name: "Primary" });
-
-    expect(screen.getByRole("link", { name: "LakeSafe Testing" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Resources" })).toHaveAttribute("href", "/resources");
-    expect(screen.getByRole("link", { name: "Verify certificate" })).toHaveAttribute("href", "/verify");
-    expect(within(navigation).queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
-
-    const studentRegion = screen.getByRole("region", { name: "Students" });
-    const educatorRegion = screen.getByRole("region", { name: "Educators" });
-    const howHeading = screen.getByRole("heading", { level: 2, name: "How a session works" });
-    const groupHeading = screen.getByRole("heading", {
-      level: 2,
-      name: "Designed for group settings",
-    });
-
-    expect(studentRegion.compareDocumentPosition(howHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(educatorRegion.compareDocumentPosition(howHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(howHeading.compareDocumentPosition(groupHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    expect(screen.queryByText("Free water-safety literacy certification")).not.toBeInTheDocument();
-    expect(screen.queryByText("A classroom-ready way to assess water-safety literacy.")).not.toBeInTheDocument();
-    expect(screen.queryByText(/classroom-ready way/i)).not.toBeInTheDocument();
-  });
-
-  it("shows the exact session steps, group-settings note, and public footer links", () => {
-    render(<Home />);
-
-    expect(screen.getByText("Prepare")).toBeInTheDocument();
-    expect(screen.getByText("Open")).toBeInTheDocument();
-    expect(screen.getByText("Complete")).toBeInTheDocument();
-    expect(screen.getByText("Review")).toBeInTheDocument();
-
-    expect(screen.getByText("An educator creates a roster using the labels their group already recognizes.")).toBeInTheDocument();
-    expect(screen.getByText("The educator opens a level and gives each student a short, single-use code.")).toBeInTheDocument();
-    expect(screen.getByText("Students enter their codes and complete the timed literacy assessment.")).toBeInTheDocument();
-    expect(screen.getByText("The educator reviews results and directs students to the relevant study topics.")).toBeInTheDocument();
-
-    expect(
-      screen.getByText(
-        "For classroom and group settings, only adults create accounts. Students enter with session codes, and rosters use educator-assigned labels rather than child-owned profiles. Certificate verification confirms that a LakeSafe record exists; it does not verify identity.",
-      ),
-    ).toBeInTheDocument();
-
-    expect(screen.getByRole("link", { name: "Study resources" })).toHaveAttribute(
+    expect(within(navigation).getByRole("img", { name: "LakeSafe Initiative" })).toHaveAttribute(
+      "src",
+      "/images/lakesafe-logo.png",
+    );
+    expect(within(navigation).getByRole("link", { name: /LakeSafe Testing/i })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(within(navigation).getByRole("link", { name: "Overview" })).toHaveAttribute(
+      "href",
+      "#overview",
+    );
+    expect(within(navigation).getByRole("link", { name: "How it works" })).toHaveAttribute(
+      "href",
+      "#how-it-works",
+    );
+    expect(within(navigation).getByRole("link", { name: "Resources" })).toHaveAttribute(
       "href",
       "/resources",
     );
-    expect(screen.getByRole("link", { name: "Verify a certificate" })).toHaveAttribute(
+    expect(within(navigation).getByRole("link", { name: "Verify certificate" })).toHaveAttribute(
       "href",
       "/verify",
     );
+    expect(within(navigation).getByRole("link", { name: "Educator sign in" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+
+    const overview = screen.getByRole("region", {
+      name: "Learn and certify your water-safety knowledge.",
+    });
+
+    expect(overview).toHaveClass("bg-brand-50");
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Learn and certify your water-safety knowledge.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/three age-appropriate certification levels/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /earn Certified, Proficient, or Distinguished recognition/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Level 1 · Foundations")).toBeInTheDocument();
+    expect(screen.getByText("Elementary students")).toBeInTheDocument();
+    expect(screen.getByText("Level 2 · Applied safety")).toBeInTheDocument();
+    expect(screen.getByText("Middle school students")).toBeInTheDocument();
+    expect(screen.getByText("Level 3 · Open Water")).toBeInTheDocument();
+    expect(screen.getByText("High school students")).toBeInTheDocument();
+
+    const communityPhoto = screen.getByRole("img", {
+      name: "LakeSafe students and community partners at Confluence 2026",
+    });
+    expect(communityPhoto).toHaveAttribute(
+      "src",
+      "/images/lakesafe-confluence-2026.jpg",
+    );
+    expect(communityPhoto).toHaveAttribute("data-priority", "true");
+  });
+
+  it("shows the illustrated certification flow before the three access paths", () => {
+    render(<Home />);
+
+    const flow = screen.getByRole("region", { name: "How certification works" });
+    expect(within(flow).getByText("Learn")).toBeInTheDocument();
+    expect(
+      within(flow).getByText("Build practical knowledge with trusted resources."),
+    ).toBeInTheDocument();
+    expect(within(flow).getByText("Test")).toBeInTheDocument();
+    expect(
+      within(flow).getByText("Demonstrate your understanding with an assessment."),
+    ).toBeInTheDocument();
+    expect(within(flow).getByText("Verify")).toBeInTheDocument();
+    expect(
+      within(flow).getByText("Earn a certificate and share your achievement."),
+    ).toBeInTheDocument();
+
+    const steps = within(flow).getAllByRole("listitem");
+    expect(steps).toHaveLength(3);
+    steps.forEach((step, index) => {
+      const number = within(step).getByText(String(index + 1));
+      const icon = step.querySelector("svg");
+
+      expect(number).toHaveClass("size-10", "font-semibold", "text-sm");
+      expect(number).not.toHaveClass("font-mono");
+      expect(icon).toHaveAttribute("width", "64");
+    });
+    expect(flow.querySelectorAll("[data-flow-connector]")).toHaveLength(2);
+
+    const pathsHeading = screen.getByRole("heading", { level: 2, name: "Choose your path" });
+    expect(flow.compareDocumentPosition(pathsHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
