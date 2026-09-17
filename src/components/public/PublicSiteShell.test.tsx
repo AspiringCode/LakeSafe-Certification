@@ -18,8 +18,11 @@ describe("PublicSiteShell", () => {
     );
 
     const main = screen.getByRole("main");
-    expect(main).toHaveClass("public-site");
-    expect(main).toHaveClass("bg-white", "text-[#2C2C2C]");
+    const shell = main.closest(".public-site");
+    if (!shell) {
+      throw new Error("Expected a public-site shell");
+    }
+    expect(shell).toHaveClass("bg-white", "text-[#2C2C2C]");
 
     const navigation = screen.getByRole("navigation", { name: "Primary" });
     expect(within(navigation).getByRole("img", { name: "LakeSafe Initiative" })).toHaveAttribute(
@@ -39,6 +42,26 @@ describe("PublicSiteShell", () => {
       "href",
       "/login",
     );
-    expect(screen.getByRole("contentinfo")).toHaveTextContent("LakeSafe Testing");
+
+    const header = screen.getByRole("banner");
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent("LakeSafe Testing");
+    expect(header.parentElement).toBe(main.parentElement);
+    expect(footer.parentElement).toBe(main.parentElement);
+  });
+
+  it("keeps public route navigation visible in compact layouts", () => {
+    render(
+      <PublicSiteShell>
+        <h1>Public content</h1>
+      </PublicSiteShell>,
+    );
+
+    const navigation = screen.getByRole("navigation", { name: "Primary" });
+    expect(navigation).toHaveClass("flex-wrap");
+
+    for (const label of ["Home", "Resources", "Verify certificate"]) {
+      expect(within(navigation).getByRole("link", { name: label })).not.toHaveClass("hidden");
+    }
   });
 });

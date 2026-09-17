@@ -17,11 +17,11 @@ const navigation = [
 
 export function PublicSiteShell({ active, children }: PublicSiteShellProps) {
   return (
-    <main className="public-site min-h-[100dvh] overflow-x-hidden bg-white text-[#2C2C2C]">
+    <div className="public-site min-h-[100dvh] overflow-x-hidden bg-white text-[#2C2C2C]">
       <header className="border-b border-[#AED8CE] bg-white">
         <nav
           aria-label="Primary"
-          className="mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-3 md:px-8"
+          className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-5 py-3 md:flex-nowrap md:gap-4 md:px-8"
         >
           <a className="flex min-w-0 items-center gap-3 rounded-md" href="/">
             <Image
@@ -36,24 +36,24 @@ export function PublicSiteShell({ active, children }: PublicSiteShellProps) {
               LakeSafe Testing
             </span>
           </a>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
             {navigation.map((item) => (
               <a
                 aria-current={active === item.key ? "page" : undefined}
-                className={`${publicTextLinkClassName} hidden min-h-10 items-center px-2 no-underline md:inline-flex`}
+                className={`${publicTextLinkClassName} inline-flex min-h-10 items-center whitespace-nowrap px-1.5 text-xs no-underline sm:px-2 sm:text-sm`}
                 href={item.href}
                 key={item.key}
               >
                 {item.label}
               </a>
             ))}
-            <a className={`${publicSecondaryActionClassName} ml-1 px-3 sm:px-4`} href="/login">
+            <a className={`${publicSecondaryActionClassName} ml-1 whitespace-nowrap px-3 text-sm sm:px-4`} href="/login">
               Educator sign in
             </a>
           </div>
         </nav>
       </header>
-      {children}
+      <main className="min-h-[60dvh] bg-white">{children}</main>
       <footer className="border-t border-[#AED8CE] bg-[#F6F3DE]">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 text-sm md:flex-row md:items-center md:justify-between md:px-8">
           <p className="public-heading font-bold text-[#043D2D]">LakeSafe Testing</p>
@@ -67,6 +67,6 @@ export function PublicSiteShell({ active, children }: PublicSiteShellProps) {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
