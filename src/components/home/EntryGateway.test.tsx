@@ -11,7 +11,10 @@ describe("EntryGateway", () => {
   it("presents three distinct, equally weighted access paths", () => {
     render(<EntryGateway />);
 
-    expect(screen.getByRole("heading", { level: 2, name: "Choose your path" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Choose your path" })).toHaveClass(
+      "public-heading",
+      "text-[#043D2D]",
+    );
 
     const resources = screen.getByRole("region", { name: "Resources" });
     const classroom = screen.getByRole("region", { name: "Classroom testing" });
@@ -20,6 +23,7 @@ describe("EntryGateway", () => {
     expect(resources).toHaveClass("p-5");
     expect(classroom).toHaveClass("p-5");
     expect(openWater).toHaveClass("p-5");
+    expect(openWater).toHaveClass("bg-[#043D2D]");
     expect(resources.querySelector("svg")).toHaveAttribute("width", "64");
     expect(resources.firstElementChild).toHaveClass(
       "grid-cols-[5rem_minmax(0,1fr)]",

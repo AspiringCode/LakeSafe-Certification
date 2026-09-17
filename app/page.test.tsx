@@ -44,13 +44,9 @@ describe("Home", () => {
       "href",
       "/",
     );
-    expect(within(navigation).getByRole("link", { name: "Overview" })).toHaveAttribute(
-      "href",
-      "#overview",
-    );
-    expect(within(navigation).getByRole("link", { name: "How it works" })).toHaveAttribute(
-      "href",
-      "#how-it-works",
+    expect(within(navigation).getByRole("link", { name: "Home" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
     expect(within(navigation).getByRole("link", { name: "Resources" })).toHaveAttribute(
       "href",
@@ -69,13 +65,13 @@ describe("Home", () => {
       name: "Learn and certify your water-safety knowledge.",
     });
 
-    expect(overview).toHaveClass("bg-brand-50");
+    expect(overview).toHaveClass("bg-[#AED8CE]/35");
     expect(
       screen.getByRole("heading", {
         level: 1,
         name: "Learn and certify your water-safety knowledge.",
       }),
-    ).toBeInTheDocument();
+    ).toHaveClass("public-heading", "text-[#043D2D]");
     expect(
       screen.getByText(/three age-appropriate certification levels/i),
     ).toBeInTheDocument();
@@ -105,6 +101,7 @@ describe("Home", () => {
     render(<Home />);
 
     const flow = screen.getByRole("region", { name: "How certification works" });
+    expect(flow).toHaveClass("bg-[#F6F3DE]");
     expect(within(flow).getByText("Learn")).toBeInTheDocument();
     expect(
       within(flow).getByText("Build practical knowledge with trusted resources."),
@@ -124,7 +121,7 @@ describe("Home", () => {
       const number = within(step).getByText(String(index + 1));
       const icon = step.querySelector("svg");
 
-      expect(number).toHaveClass("size-10", "font-semibold", "text-sm");
+      expect(number).toHaveClass("size-10", "font-bold", "text-sm");
       expect(number).not.toHaveClass("font-mono");
       expect(icon).toHaveAttribute("width", "64");
     });
