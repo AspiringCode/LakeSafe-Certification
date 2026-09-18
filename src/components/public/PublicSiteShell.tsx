@@ -56,7 +56,7 @@ export function PublicSiteShell({ active, children }: PublicSiteShellProps) {
       <main className="min-h-[60dvh] bg-white">{children}</main>
       <footer className="border-t border-[#AED8CE] bg-[#F6F3DE]">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 text-sm md:flex-row md:items-center md:justify-between md:px-8">
-          <p className="public-heading font-bold text-[#043D2D]">LakeSafe Testing</p>
+          <p className="public-heading font-bold text-[#043D2D]">LakeSafe Certification</p>
           <div className="flex flex-wrap gap-4">
             <a className={publicTextLinkClassName} href="/resources">
               Study resources

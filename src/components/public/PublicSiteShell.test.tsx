@@ -45,7 +45,7 @@ describe("PublicSiteShell", () => {
 
     const header = screen.getByRole("banner");
     const footer = screen.getByRole("contentinfo");
-    expect(footer).toHaveTextContent("LakeSafe Testing");
+    expect(footer).toHaveTextContent("LakeSafe Certification");
     expect(header.parentElement).toBe(main.parentElement);
     expect(footer.parentElement).toBe(main.parentElement);
   });
