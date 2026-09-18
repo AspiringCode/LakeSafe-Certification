@@ -40,7 +40,7 @@ describe("Home", () => {
       "src",
       "/images/lakesafe-logo.png",
     );
-    expect(within(navigation).getByRole("link", { name: /LakeSafe Testing/i })).toHaveAttribute(
+    expect(within(navigation).getByRole("link", { name: /LakeSafe Certification/i })).toHaveAttribute(
       "href",
       "/",
     );

@@ -33,7 +33,7 @@ export function PublicSiteShell({ active, children }: PublicSiteShellProps) {
               width={270}
             />
             <span className="public-heading text-base font-extrabold text-[#043D2D] sm:text-xl">
-              LakeSafe Testing
+              LakeSafe Certification
             </span>
           </a>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
