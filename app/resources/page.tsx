@@ -1,34 +1,20 @@
-import { Badge } from "@/ui/Badge";
-import { Card } from "@/ui/Card";
 import { studyGuideLevels } from "@/content/study-guide";
+import { PublicSiteShell } from "@/components/public/PublicSiteShell";
+import { publicSecondaryActionClassName, publicTextLinkClassName } from "@/components/public/styles";
 
 export default function ResourcesPage() {
   return (
-    <main className="min-h-screen bg-surface-base text-ink">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8" aria-label="Primary">
-        <a href="/" className="font-display text-lg font-semibold text-brand-900">
-          LakeSafe Testing
-        </a>
-        <div className="flex items-center gap-2">
-          <a className="min-h-10 rounded-md px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-800" href="/exam">
-            Exam code
-          </a>
-          <a className="min-h-10 rounded-md px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-800" href="/verify">
-            Verify
-          </a>
-        </div>
-      </nav>
-
-      <section className="mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-16">
-        <header className="grid gap-8 border-b border-brand-100 pb-12 lg:grid-cols-[0.85fr_1.15fr]">
+    <PublicSiteShell active="resources">
+      <section className="bg-white"><div className="mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-16">
+        <header className="grid gap-8 border-b border-[#AED8CE] pb-12 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
-            <Badge tone="brand">Public study guide</Badge>
-            <h1 className="mt-6 max-w-4xl font-display text-4xl font-semibold leading-tight text-brand-950 md:text-6xl">
+            <span className="inline-flex min-h-7 items-center rounded-full border border-[#AED8CE] bg-[#F6F3DE] px-3 py-1 text-xs font-bold uppercase text-[#043D2D]">Public study guide</span>
+            <h1 className="public-heading mt-6 max-w-4xl text-4xl font-black leading-tight text-[#043D2D] md:text-6xl">
               Water-safety literacy resources for review and retakes.
             </h1>
           </div>
           <div className="self-end">
-            <p className="max-w-2xl text-lg leading-8 text-ink-soft">
+            <p className="max-w-2xl text-lg leading-8 text-[#2C2C2C]">
               Use these summaries before an exam or after a topic breakdown. The guide is public, account-free, and organized by the same anchors used in result feedback.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -36,7 +22,7 @@ export default function ResourcesPage() {
                 level.topics.map((topic) => (
                   <a
                     key={topic.id}
-                    className="rounded-full border border-brand-100 bg-surface-raised px-3 py-2 text-sm font-semibold text-brand-800 shadow-low hover:bg-brand-50"
+                    className={`${publicSecondaryActionClassName} min-h-10 rounded-full px-3 py-2 text-sm`}
                     href={`#${topic.id}`}
                   >
                     {topic.title}
@@ -51,49 +37,49 @@ export default function ResourcesPage() {
           {studyGuideLevels.map((level) => (
             <section key={level.slug} className="grid gap-6 lg:grid-cols-[18rem_1fr]">
               <aside className="lg:sticky lg:top-6 lg:self-start">
-                <h2 className="font-display text-2xl font-semibold text-ink">{level.name}</h2>
-                <p className="mt-3 leading-7 text-ink-soft">{level.audience}</p>
+                <h2 className="public-heading text-2xl font-extrabold text-[#043D2D]">{level.name}</h2>
+                <p className="mt-3 leading-7 text-[#2C2C2C]">{level.audience}</p>
               </aside>
               <div className="grid gap-4">
                 {level.topics.map((topic, index) => (
                   <article
                     key={topic.id}
                     id={topic.id}
-                    className="scroll-mt-8 rounded-lg border border-brand-100 bg-surface-raised p-5 shadow-low md:p-6"
+                    className="scroll-mt-8 rounded-lg border border-[#AED8CE] bg-white p-5 shadow-low md:p-6"
                   >
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
-                        <span className="font-mono text-xs font-semibold text-brand-700">
+                        <span className="text-xs font-bold tabular-nums text-[#046664]">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <h3 className="mt-2 font-display text-2xl font-semibold text-ink">{topic.title}</h3>
+                        <h3 className="public-heading mt-2 text-2xl font-bold text-[#043D2D]">{topic.title}</h3>
                       </div>
-                      <a className="text-sm font-semibold text-brand-800 underline underline-offset-4" href={`#${topic.id}`}>
+                      <a className={`${publicTextLinkClassName} text-sm`} href={`#${topic.id}`}>
                         Link to topic
                       </a>
                     </div>
-                    <p className="mt-4 max-w-3xl leading-7 text-ink-soft">{topic.summary}</p>
+                    <p className="mt-4 max-w-3xl leading-7 text-[#2C2C2C]">{topic.summary}</p>
                     <ul className="mt-5 grid gap-3 md:grid-cols-3">
                       {topic.points.map((point) => (
-                        <li key={point} className="rounded-md bg-surface-muted p-4 text-sm leading-6 text-ink-soft">
+                        <li key={point} className="rounded-md bg-[#AED8CE]/35 p-4 text-sm leading-6 text-[#2C2C2C]">
                           {point}
                         </li>
                       ))}
                     </ul>
                     {topic.id === "cpr-and-aed-awareness" ? (
-                      <Card className="mt-5" tone="muted">
-                        <p className="text-sm leading-6 text-ink-soft">
+                      <div className="mt-5 rounded-lg border border-[#E8D99B] bg-[#F6F3DE] p-5">
+                        <p className="text-sm leading-6 text-[#2C2C2C]">
                           CPR/AED procedures require recognized hands-on training. This literacy guide points learners to an appropriate training provider instead of teaching procedures here.
                         </p>
                         <a
-                          className="mt-3 inline-flex font-semibold text-brand-800 underline underline-offset-4"
+                          className={`${publicTextLinkClassName} mt-3 inline-flex`}
                           href="https://www.redcross.org/take-a-class/cpr"
                           rel="noreferrer"
                           target="_blank"
                         >
                           Find American Red Cross CPR/AED training
                         </a>
-                      </Card>
+                      </div>
                     ) : null}
                   </article>
                 ))}
@@ -101,7 +87,7 @@ export default function ResourcesPage() {
             </section>
           ))}
         </div>
-      </section>
-    </main>
+      </div></section>
+    </PublicSiteShell>
   );
 }
