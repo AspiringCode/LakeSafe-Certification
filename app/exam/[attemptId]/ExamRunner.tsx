@@ -10,6 +10,7 @@ import { OrderingQuestion } from "@/components/questions/OrderingQuestion";
 import { ScenarioQuestion } from "@/components/questions/ScenarioQuestion";
 import { SignageQuestion } from "@/components/questions/SignageQuestion";
 import { TfJustifyQuestion } from "@/components/questions/TfJustifyQuestion";
+import { optionOrder } from "@/engine/option-order";
 import { Badge } from "@/ui/Badge";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
@@ -18,6 +19,7 @@ type AttemptPayload = {
   attemptId: string;
   questions: ClientQuestion[];
   expiresAt: string;
+  responses?: Record<string, Response>;
 };
 
 export function ExamRunner({ attemptId }: { attemptId: string }) {
@@ -33,7 +35,11 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
 
   useEffect(() => {
     const stored = sessionStorage.getItem(storageKey);
-    if (stored) setPayload(JSON.parse(stored) as AttemptPayload);
+    if (stored) {
+      const attempt = JSON.parse(stored) as AttemptPayload;
+      setPayload(attempt);
+      if (attempt.responses) setResponses(attempt.responses);
+    }
     const savedResponses = sessionStorage.getItem(responseKey);
     if (savedResponses) {
       setResponses(JSON.parse(savedResponses) as Record<string, Response>);
@@ -93,11 +99,14 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
   const renderQuestion = () => {
     if (!question) return null;
     const value = responses[question.id];
+    const order = optionOrder(attemptId, question);
     switch (question.type) {
       case "mc":
         return (
           <McQuestion
+            key={question.id}
             question={question}
+            order={order}
             value={value}
             onChange={updateResponse}
           />
@@ -105,7 +114,9 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
       case "scenario":
         return (
           <ScenarioQuestion
+            key={question.id}
             question={question}
+            order={order}
             value={value}
             onChange={updateResponse}
           />
@@ -113,7 +124,9 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
       case "signage":
         return (
           <SignageQuestion
+            key={question.id}
             question={question}
+            order={order}
             value={value}
             onChange={updateResponse}
           />
@@ -121,7 +134,9 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
       case "tf_justify":
         return (
           <TfJustifyQuestion
+            key={question.id}
             question={question}
+            order={order}
             value={value}
             onChange={updateResponse}
           />
@@ -129,7 +144,9 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
       case "ordering":
         return (
           <OrderingQuestion
+            key={question.id}
             question={question}
+            order={order}
             value={value}
             onChange={updateResponse}
           />

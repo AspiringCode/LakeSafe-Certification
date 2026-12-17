@@ -6,10 +6,12 @@ import { McQuestion } from "./McQuestion";
 
 export function SignageQuestion({
   question,
+  order,
   value,
   onChange,
 }: {
   question: ClientQuestion;
+  order: number[];
   value?: Response;
   onChange: (r: Response) => void;
 }) {
@@ -22,7 +24,7 @@ export function SignageQuestion({
           className="max-h-72 rounded-lg border border-brand-100 bg-surface-muted object-contain p-4 shadow-low"
         />
       ) : null}
-      <McQuestion question={question} value={value} onChange={onChange} />
+      <McQuestion question={question} order={order} value={value} onChange={onChange} />
     </div>
   );
 }

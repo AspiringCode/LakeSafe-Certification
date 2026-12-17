@@ -6,10 +6,12 @@ import { cx } from "@/ui/classes";
 
 export function McQuestion({
   question,
+  order,
   value,
   onChange,
 }: {
   question: ClientQuestion;
+  order: number[];
   value?: Response;
   onChange: (r: Response) => void;
 }) {
@@ -21,9 +23,9 @@ export function McQuestion({
       <legend className="mb-5 font-display text-2xl font-semibold leading-tight text-ink">
         {question.prompt}
       </legend>
-      {options.map((opt, i) => (
+      {order.map((i) => (
         <label
-          key={opt}
+          key={i}
           className={cx(
             "flex cursor-pointer items-start gap-3 rounded-md border p-4 transition duration-200",
             selected === i
@@ -43,7 +45,7 @@ export function McQuestion({
               })
             }
           />
-          <span className="leading-6 text-ink">{opt}</span>
+          <span className="leading-6 text-ink">{options[i]}</span>
         </label>
       ))}
     </fieldset>

@@ -7,16 +7,17 @@ import { Button } from "@/ui/Button";
 
 export function OrderingQuestion({
   question,
+  order: startOrder,
   value,
   onChange,
 }: {
   question: ClientQuestion;
+  order: number[];
   value?: Response;
   onChange: (r: Response) => void;
 }) {
   const items = (question.options as { items: string[] }).items;
-  const init =
-    value?.type === "ordering" ? value.order : items.map((_, i) => i);
+  const init = value?.type === "ordering" ? value.order : startOrder;
   const [order, setOrder] = useState<number[]>(init);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
 

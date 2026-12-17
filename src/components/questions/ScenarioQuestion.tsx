@@ -6,6 +6,7 @@ import { McQuestion } from "./McQuestion";
 
 export function ScenarioQuestion(props: {
   question: ClientQuestion;
+  order: number[];
   value?: Response;
   onChange: (r: Response) => void;
 }) {

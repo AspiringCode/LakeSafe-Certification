@@ -19,6 +19,7 @@ describe("question components", () => {
     render(
       <McQuestion
         question={question}
+        order={[3, 2, 1, 0]}
         value={value}
         onChange={(r) => {
           value = r;
@@ -41,6 +42,7 @@ describe("question components", () => {
     render(
       <TfJustifyQuestion
         question={question}
+        order={[1, 0]}
         value={value}
         onChange={(r) => {
           value = r;
@@ -68,6 +70,7 @@ describe("question components", () => {
     render(
       <OrderingQuestion
         question={question}
+        order={[2, 0, 1]}
         value={value}
         onChange={(r) => {
           value = r;
@@ -75,6 +78,6 @@ describe("question components", () => {
       />,
     );
     fireEvent.click(screen.getAllByLabelText("Move down")[0]);
-    expect(value).toEqual({ type: "ordering", order: [1, 0, 2] });
+    expect(value).toEqual({ type: "ordering", order: [0, 2, 1] });
   });
 });

@@ -17,6 +17,7 @@ Question shapes:
 - `mc`, `scenario`, `signage`: `options` is a string array, `correct: { index }`. `signage` also requires `imagePath`.
 - `tf_justify`: `options: { verdict: ["True", "False"], reasons: [...] }`, `correct: { verdict, reasonIndex }`.
 - `ordering`: `options: { items: [...] }`, `correct: { order: [...] }`.
+- Options, reasons, and ordering items are displayed in a shuffled order per attempt. `correct` refers to the order written here. Do not write options that depend on position, such as "All of the above".
 
 Every question needs `sourceCitation`. Safety claims must trace to LakeSafe partner or authority sources such as King County Public Health, WA State Parks, Seattle Children's, National Safe Boating Council, or the American Red Cross.
 

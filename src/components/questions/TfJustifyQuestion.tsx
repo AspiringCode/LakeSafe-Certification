@@ -12,10 +12,12 @@ type TfOptions = {
 
 export function TfJustifyQuestion({
   question,
+  order,
   value,
   onChange,
 }: {
   question: ClientQuestion;
+  order: number[];
   value?: Response;
   onChange: (r: Response) => void;
 }) {
@@ -70,9 +72,9 @@ export function TfJustifyQuestion({
         ))}
       </div>
       <div className="space-y-3">
-        {options.reasons.map((reason, i) => (
+        {order.map((i) => (
           <label
-            key={reason}
+            key={i}
             className={cx(
               "flex cursor-pointer items-start gap-3 rounded-md border p-4 transition duration-200",
               partial.reasonIndex === i
@@ -87,7 +89,7 @@ export function TfJustifyQuestion({
               checked={partial.reasonIndex === i}
               onChange={() => emit({ reasonIndex: i })}
             />
-            <span className="leading-6 text-ink">{reason}</span>
+            <span className="leading-6 text-ink">{options.reasons[i]}</span>
           </label>
         ))}
       </div>

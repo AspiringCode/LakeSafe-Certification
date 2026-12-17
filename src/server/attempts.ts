@@ -102,7 +102,12 @@ export function finalizeScoring(
 
 export async function startAttempt(
   code: string,
-): Promise<{ attemptId: string; questions: ClientQuestion[]; expiresAt: string }> {
+): Promise<{
+  attemptId: string;
+  questions: ClientQuestion[];
+  expiresAt: string;
+  responses: Record<string, Response>;
+}> {
   const [codeRow] = await db
     .select()
     .from(sessionCodes)
@@ -200,6 +205,7 @@ export async function startAttempt(
     attemptId: attempt.id,
     questions: clientQuestions,
     expiresAt: attempt.expiresAt.toISOString(),
+    responses: attempt.responses as Record<string, Response>,
   };
 }
 
