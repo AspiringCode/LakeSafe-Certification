@@ -1,5 +1,11 @@
 # LakeSafe Testing Platform
 
+[Open LakeSafe Certification](https://lakesafe-certification.vercel.app/)
+
+## AI disclosure
+
+I used AI to create the visuals for the LakeSafe testing website.
+
 Phase-1 MVP for the LakeSafe water-safety literacy certification platform.
 
 ## Stack
