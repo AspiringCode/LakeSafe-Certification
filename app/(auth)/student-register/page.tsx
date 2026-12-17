@@ -51,8 +51,7 @@ export default function StudentRegister() {
       <form className="mx-auto max-w-md" onSubmit={submit}>
         <Card tone="raised" className="space-y-5 p-6 md:p-8">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Student account</p>
-            <h1 className="mt-3 font-display text-3xl font-semibold">Create an account</h1>
+            <h1 className="font-display text-3xl font-semibold">Create a student account</h1>
             <p className="mt-2 text-sm leading-6 text-ink-soft">
               The name you enter here will appear on your certificate, so make sure it&apos;s spelled the
               way you want it to show up.

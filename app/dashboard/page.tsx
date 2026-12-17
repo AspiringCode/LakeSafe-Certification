@@ -36,7 +36,6 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
       <section className="mx-auto max-w-6xl space-y-6">
         <PageHeader
-          eyebrow="Teacher dashboard"
           title="Rosters and sessions"
           description="Create label-only rosters, start exam sessions, and monitor water-safety literacy progress."
           actions={

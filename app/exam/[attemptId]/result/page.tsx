@@ -48,7 +48,6 @@ export default async function ResultPage({
         <section className="mx-auto max-w-5xl space-y-6">
           <Card tone="plain" className={certified ? "space-y-4 border-green-200 bg-green-50" : "space-y-4"}>
             <PageHeader
-              eyebrow="Exam result"
               title={`Band ${result.band} — ${result.bandLabel}`}
               description={
                 certified
@@ -143,7 +142,6 @@ export default async function ResultPage({
       <section className="mx-auto max-w-5xl space-y-6">
         <Card tone="plain" className={result.passed ? "space-y-4 border-green-200 bg-green-50" : "space-y-4"}>
           <PageHeader
-            eyebrow="Exam result"
             title={result.passed ? "Passed" : "Review and retry"}
             description={
               result.passed

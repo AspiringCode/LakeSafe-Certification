@@ -48,12 +48,7 @@ export function WindowStatus({ state, levelSlug = "open-water" }: WindowStatusPr
     return (
       <Card tone="plain" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">
-              Testing window open
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold">{state.windowName}</h2>
-          </div>
+          <h2 className="font-display text-2xl font-semibold">{state.windowName}</h2>
           <Badge tone="success">Closes {state.closesAt}</Badge>
         </div>
         <p className="text-sm leading-6 text-ink-soft">

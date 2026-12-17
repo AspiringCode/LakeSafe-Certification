@@ -50,11 +50,8 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-3xl text-base leading-8 text-[#2C2C2C]/80 md:text-lg">
               LakeSafe Testing builds practical open-water safety knowledge
-              through three age-appropriate certification levels. Younger
-              learners develop essential habits for staying safe near water,
-              middle school students apply those habits to real situations,
-              and high school students apply water-safety literacy and advanced
-              concepts to earn Certified, Proficient, or Distinguished
+              through three age-appropriate certification levels. High school
+              students can earn Certified, Proficient, or Distinguished
               recognition.
             </p>
 
@@ -76,12 +73,8 @@ export default function Home() {
               ))}
             </div>
 
-            <p className="mt-5 text-sm leading-6 text-[#2C2C2C]/75">
-              Each level includes study resources, an assessment, and a
-              verifiable certificate.
-            </p>
             <a
-              className={`${publicPrimaryActionClassName} mt-5 min-h-12 text-base shadow-low`}
+              className={`${publicPrimaryActionClassName} mt-7 min-h-12 text-base shadow-low`}
               href="#paths"
             >
               Explore the certification levels

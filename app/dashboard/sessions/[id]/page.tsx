@@ -50,7 +50,6 @@ export default async function SessionPage({
     <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
       <section className="mx-auto max-w-6xl space-y-6">
         <PageHeader
-          eyebrow="Exam session"
           title={data.session.levelName}
           description={`${data.session.rosterName}. Closing the session stops new exam starts; learners already in an exam can still submit their current attempt.`}
           actions={

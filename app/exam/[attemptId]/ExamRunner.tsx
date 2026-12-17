@@ -141,14 +141,9 @@ export function ExamRunner({ attemptId }: { attemptId: string }) {
     <main className="min-h-screen bg-surface-base p-4 text-ink sm:p-6">
       <section className="mx-auto max-w-5xl">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-100 bg-surface-raised p-4 shadow-low">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">
-              Water-safety literacy exam
-            </p>
-            <h1 className="mt-1 font-display text-2xl font-semibold">
-              Question {index + 1} of {payload.questions.length}
-            </h1>
-          </div>
+          <h1 className="font-display text-2xl font-semibold">
+            Question {index + 1} of {payload.questions.length}
+          </h1>
           <div className="flex flex-wrap items-center gap-3">
             <Badge tone="brand">
               {answered}/{payload.questions.length} answered

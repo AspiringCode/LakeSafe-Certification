@@ -51,8 +51,7 @@ export default function Register() {
       <form className="mx-auto max-w-md" onSubmit={submit}>
         <Card tone="raised" className="space-y-5 p-6 md:p-8">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase text-brand-700">Educator account</p>
-            <h1 className="mt-3 font-display text-3xl font-semibold">Create an account</h1>
+            <h1 className="font-display text-3xl font-semibold">Create an educator account</h1>
             <p className="mt-2 text-sm leading-6 text-ink-soft">
               Adult educators and volunteers can manage roster labels and testing sessions.
             </p>

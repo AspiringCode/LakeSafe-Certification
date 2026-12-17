@@ -23,7 +23,6 @@ export default async function StudentHomePage() {
     <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
       <section className="mx-auto max-w-4xl space-y-6">
         <PageHeader
-          eyebrow="Student home"
           title="Open Water certification"
           description="Certification for the Open Water testing tier runs during scheduled testing windows. Study the resources below and start your exam when a window is open."
         />

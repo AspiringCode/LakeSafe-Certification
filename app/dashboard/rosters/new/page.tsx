@@ -30,7 +30,6 @@ export default async function NewRosterPage() {
     <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
       <section className="mx-auto max-w-4xl space-y-6">
         <PageHeader
-          eyebrow="New roster"
           title="Create a label-only roster"
           description="Rosters generate the rows and access codes you distribute during a classroom testing session."
           actions={

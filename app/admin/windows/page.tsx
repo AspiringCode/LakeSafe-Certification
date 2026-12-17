@@ -88,7 +88,6 @@ export default async function AdminWindowsPage({
     <main className="min-h-screen bg-surface-base p-5 text-ink md:p-8">
       <section className="mx-auto max-w-6xl space-y-6">
         <PageHeader
-          eyebrow="Admin"
           title="Testing windows"
           description="Schedule and manage windowed testing periods for Level 3 Open Water."
         />

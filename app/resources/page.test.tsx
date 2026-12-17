@@ -17,10 +17,14 @@ describe("ResourcesPage", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveClass("public-heading", "text-[#043D2D]");
     expect(within(screen.getByRole("navigation", { name: "Primary" })).getByRole("link", { name: "Resources" })).toHaveAttribute("aria-current", "page");
 
-    const firstTopicLink = screen.getAllByRole("link", { name: /Link to topic/i })[0];
-    expect(firstTopicLink.getAttribute("href")).toMatch(/^#/);
-    const topicId = firstTopicLink.getAttribute("href")?.slice(1);
-    expect(document.getElementById(topicId ?? "missing")).toBeInTheDocument();
+    const topicLinks = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href")?.startsWith("#"));
+    expect(topicLinks).toHaveLength(screen.getAllByRole("article").length);
+    topicLinks.forEach((link) => {
+      const topic = document.getElementById(link.getAttribute("href")!.slice(1));
+      expect(topic).toHaveTextContent(link.textContent!);
+    });
     expect(screen.getByRole("link", { name: /American Red Cross CPR\/AED training/i })).toHaveAttribute("href", "https://www.redcross.org/take-a-class/cpr");
   });
 });

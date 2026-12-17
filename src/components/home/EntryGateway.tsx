@@ -64,17 +64,15 @@ export function EntryGateway() {
             aria-labelledby="open-water-path-heading"
             className="flex min-h-full flex-col rounded-md border border-[#043D2D] bg-[#043D2D] p-5 text-center text-white shadow-low"
           >
-            <p className="text-xs font-bold uppercase text-[#FA961C]">
-              Student account required
-            </p>
             <h3
-              className="public-heading mt-2 text-xl font-bold"
+              className="public-heading text-xl font-bold"
               id="open-water-path-heading"
             >
               Level 3 Open Water
             </h3>
             <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-white/80">
-              View testing dates, registration status, and results.
+              Sign in with a student account to view testing dates,
+              registration status, and results.
             </p>
             <div className="mt-auto space-y-1 pt-5">
               <a

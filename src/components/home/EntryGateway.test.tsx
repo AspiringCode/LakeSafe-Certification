@@ -45,9 +45,8 @@ describe("EntryGateway", () => {
     expect(within(classroom).getByText("Enter the code provided by your educator.")).toBeInTheDocument();
     expect(within(classroom).getByRole("form", { name: "Enter exam code" })).toBeInTheDocument();
 
-    expect(within(openWater).getByText("Student account required")).toBeInTheDocument();
     expect(
-      within(openWater).getByText("View testing dates, registration status, and results."),
+      within(openWater).getByText("Sign in with a student account to view testing dates, registration status, and results."),
     ).toBeInTheDocument();
     expect(within(openWater).getByRole("link", { name: "Student sign in" })).toHaveAttribute(
       "href",
